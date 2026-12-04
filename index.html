@@ -1,0 +1,3083 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlookUz — Jonli Viktorina va O'yin Platformasi</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Outfit', 'system-ui', 'sans-serif'],
+            display: ['Outfit', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            space: {
+              950: '#050816',
+              900: '#0b1126',
+              800: '#131c3d',
+              700: '#1c2854'
+            },
+            brand: {
+              cyan: '#22d3ee',
+              cyanDark: '#0891b2',
+              violet: '#8b5cf6',
+              violetDark: '#6d28d9',
+              emerald: '#34d399',
+              emeraldDark: '#059669',
+              gold: '#fbbf24',
+              goldDark: '#d97706',
+              rose: '#fb7185',
+              roseDark: '#e11d48'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #050816;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    #bg3d {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 160;
+      pointer-events: none;
+    }
+    .glass {
+      background: rgba(13, 19, 38, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+    }
+    .glass-strong {
+      background: rgba(11, 17, 38, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.55);
+    }
+    .btn-3d {
+      transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+      cursor: pointer;
+    }
+    .btn-3d:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+    .btn-3d:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .card-hover {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      border-color: rgba(34, 211, 238, 0.5);
+      box-shadow: 0 20px 48px rgba(34, 211, 238, 0.15);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      75% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake-wrong { animation: shakeWrong 0.36s ease-in-out; }
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-bob { animation: floatBob 2.4s ease-in-out infinite; }
+    @keyframes countdownPop {
+      0% { transform: scale(0.4); opacity: 0; }
+      45% { transform: scale(1.18); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-cd { animation: countdownPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    @keyframes floatScore {
+      0% { transform: translateY(8px) scale(0.85); opacity: 0; }
+      25% { transform: translateY(-6px) scale(1.08); opacity: 1; }
+      100% { transform: translateY(-42px) scale(1); opacity: 0; }
+    }
+    .animate-float-score { animation: floatScore 0.95s ease-out forwards; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.5); border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-brand-cyan selection:text-space-950">
+
+  <!-- Vivid Built-In Real-Time 3D Perspective Canvas -->
+  <canvas id="bg3d"></canvas>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Notifications -->
+  <div id="toast-root" class="fixed top-20 right-4 z-[150] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-2"></div>
+
+  <!-- Global Modal -->
+  <div id="modal-root" class="fixed inset-0 z-[130] hidden items-center justify-center bg-space-950/75 backdrop-blur-md p-4 overflow-y-auto">
+    <div id="modal-box" class="w-full max-w-lg animate-pop my-auto"></div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="relative z-10 min-h-screen flex flex-col pb-20 md:pb-0">
+    <!-- ULTRA-CLEAN 64px KAHOOT/BLOOKET HEADER -->
+    <header class="sticky top-0 z-40 h-16 glass border-b border-white/10 px-4 sm:px-6 flex items-center">
+      <div class="max-w-7xl w-full mx-auto flex items-center justify-between gap-3">
+        <!-- Left: Custom SVG Logo + Live Sync Badge -->
+        <button onclick="App.nav('home')" class="flex items-center gap-2.5 group shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-cyan via-brand-violet to-brand-rose flex items-center justify-center shadow-lg border-b-4 border-indigo-950 group-hover:scale-105 transition">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="text-left leading-tight">
+            <div class="font-display font-black text-lg tracking-tight text-white">Blook<span class="text-brand-cyan">Uz</span></div>
+            <div id="sync-badge" class="flex items-center gap-1 text-[10px] font-extrabold text-amber-400">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span>
+              <span>Lokal</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Center: Only 2 Essential Views (Desktop) -->
+        <nav id="top-nav" class="hidden md:flex items-center gap-1 p-1 rounded-2xl bg-white/5 border border-white/10"></nav>
+
+        <!-- Right: Compact Menu Dropdown (3D Fon, Ovoz, Admin Panel) -->
+        <div class="relative shrink-0">
+          <button id="btn-menu-toggle" onclick="App.toggleHeaderMenu()" class="btn-3d px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-display font-bold text-xs sm:text-sm flex items-center gap-2">
+            <svg class="w-4 h-4 text-brand-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            <span>Menyu</span>
+          </button>
+          <div id="header-menu" class="hidden absolute right-0 mt-2 w-56 glass-strong rounded-2xl p-2 border border-white/15 shadow-2xl z-50 space-y-1 animate-pop">
+            <button id="menu-3d-btn" onclick="App.toggle3D()" class="w-full px-3 py-2.5 rounded-xl hover:bg-white/10 text-left text-xs font-display font-bold flex items-center justify-between text-slate-200"></button>
+            <button id="menu-sound-btn" onclick="App.toggleSound()" class="w-full px-3 py-2.5 rounded-xl hover:bg-white/10 text-left text-xs font-display font-bold flex items-center justify-between text-slate-200"></button>
+            <div class="border-t border-white/10 my-1"></div>
+            <button onclick="App.closeHeaderMenu(); App.openAdminGate()" class="w-full px-3 py-2.5 rounded-xl hover:bg-rose-500/20 text-left text-xs font-display font-bold flex items-center gap-2 text-rose-300">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Admin Panel</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main View Root -->
+    <main id="view-root" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center"></main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 glass border-t border-white/10 px-4 py-2 flex justify-around items-center"></nav>
+  </div>
+
+  <!-- Full-Screen Live Lobby & Game Arena -->
+  <div id="arena-root" class="fixed inset-0 z-[100] hidden flex-col overflow-y-auto bg-space-950/75 backdrop-blur-md"></div>
+
+<script>
+/* ============================================================================
+   BLOOKUZ — PRODUCTION-GRADE LIVE QUIZ PLATFORM (KAHOOT / BLOOKET INSPIRED)
+   Zero external module dependencies • 100% file:/// & https:// compatible
+   ============================================================================ */
+(function () {
+  'use strict';
+
+  /* --------------------------------------------------------------------------
+     1. STORAGE KEYS & CORE UTILITIES
+     -------------------------------------------------------------------------- */
+  var LS = {
+    DB_URL: 'blookuz_fb_url',
+    SESSION: 'blookuz_session',
+    TEACHERS: 'blookuz_teachers',
+    SETS: 'blookuz_sets',
+    ROOMS: 'blookuz_rooms',
+    HISTORY: 'blookuz_history',
+    NICK: 'blookuz_nick'
+  };
+
+  function readLS(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function writeLS(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {}
+  }
+
+  function hashPassword(str) {
+    var s = String(str || '');
+    var h1 = 0xdeadbeef ^ s.length, h2 = 0x41c6ce57 ^ s.length;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+
+  function fmtSec(sec) {
+    var s = Math.max(0, Math.ceil(sec));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+  }
+
+  function fmtStopwatch(ms) {
+    var total = Math.max(0, ms);
+    var m = Math.floor(total / 60000);
+    var s = Math.floor((total % 60000) / 1000);
+    var d = Math.floor((total % 1000) / 100);
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + '.' + d;
+  }
+
+  function shuffleArr(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /* --------------------------------------------------------------------------
+     2. CRISP INLINE SVG ICON LIBRARY (ZERO SYSTEM EMOJIS)
+     -------------------------------------------------------------------------- */
+  var ICONS = {
+    key: '<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>',
+    gradCap: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+    cube: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+    volume: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+    volumeOff: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    arrowRight: '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
+    arrowLeft: '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+    arrowUp: '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>',
+    arrowDown: '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    timer: '<line x1="10" y1="2" x2="14" y2="2"/><line x1="12" y1="14" x2="15" y2="11"/><circle cx="12" cy="14" r="8"/>',
+    zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+    trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+    crown: '<path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>',
+    terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>',
+    factory: '<path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>',
+    play: '<polygon points="5 3 19 12 5 21 5 3"/>',
+    radio: '<circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>',
+    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    lock: '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+    code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+    calc: '<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="8.01" y2="18"/><line x1="12" y1="18" x2="12.01" y2="18"/><line x1="16" y1="18" x2="16.01" y2="18"/>',
+    landmark: '<line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    chest: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 12h18"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><rect x="10" y="10" width="4" height="4" rx="1"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+    history: '<path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+    activity: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+    shapeTriangle: '<polygon points="12 4 21 19 3 19" fill="currentColor" stroke="none"/>',
+    shapeDiamond: '<polygon points="12 3 21 12 12 21 3 12" fill="currentColor" stroke="none"/>',
+    shapeCircle: '<circle cx="12" cy="12" r="8" fill="currentColor" stroke="none"/>',
+    shapeSquare: '<rect x="4" y="4" width="16" height="16" rx="2.5" fill="currentColor" stroke="none"/>'
+  };
+
+  function icon(name, cls) {
+    return '<svg class="' + (cls || 'w-4 h-4') + ' shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || ICONS.cube) + '</svg>';
+  }
+
+  /* --------------------------------------------------------------------------
+     3. 32 REAL, EXPRESSIVE, HAND-CRAFTED VECTOR SVG ANIMAL CHARACTERS
+     -------------------------------------------------------------------------- */
+  var BLOOK_CATS = [
+    { id: 'all',   label: 'Barchasi (32)' },
+    { id: 'wild',  label: 'Yovvoyi' },
+    { id: 'pets',  label: 'Uy hayvonlari' },
+    { id: 'birds', label: 'Qushlar' },
+    { id: 'ocean', label: 'Okean & Ekzotik' }
+  ];
+
+  var BLOOKS = [
+    // Yovvoyi (16)
+    { id: 'lion',     name: 'Sher',          cat: 'wild' },
+    { id: 'tiger',    name: 'Yo\'lbars',     cat: 'wild' },
+    { id: 'fox',      name: 'Tulki',         cat: 'wild' },
+    { id: 'wolf',     name: 'Bo\'ri',        cat: 'wild' },
+    { id: 'panda',    name: 'Panda',         cat: 'wild' },
+    { id: 'bear',     name: 'Qo\'ng\'ir Ayiq', cat: 'wild' },
+    { id: 'polar',    name: 'Qutb Ayig\'i',  cat: 'wild' },
+    { id: 'koala',    name: 'Koala',         cat: 'wild' },
+    { id: 'redpanda', name: 'Qizil Panda',   cat: 'wild' },
+    { id: 'elephant', name: 'Fil',           cat: 'wild' },
+    { id: 'giraffe',  name: 'Jirafa',        cat: 'wild' },
+    { id: 'zebra',    name: 'Zebra',         cat: 'wild' },
+    { id: 'deer',     name: 'Kiyik',         cat: 'wild' },
+    { id: 'monkey',   name: 'Maymun',        cat: 'wild' },
+    { id: 'capybara', name: 'Kapibara',      cat: 'wild' },
+    { id: 'hedgehog', name: 'Tipratikan',    cat: 'wild' },
+    // Uy hayvonlari (4)
+    { id: 'cat',      name: 'Mushuk',        cat: 'pets' },
+    { id: 'puppy',    name: 'Kuchuk',        cat: 'pets' },
+    { id: 'bunny',    name: 'Quyon',         cat: 'pets' },
+    { id: 'squirrel', name: 'Olmaxon',       cat: 'pets' },
+    // Qushlar (6)
+    { id: 'penguin',  name: 'Pingvin',       cat: 'birds' },
+    { id: 'owl',      name: 'Boyqush',       cat: 'birds' },
+    { id: 'parrot',   name: 'To\'tiqush',    cat: 'birds' },
+    { id: 'eagle',    name: 'Burgut',        cat: 'birds' },
+    { id: 'duckling', name: 'O\'rdakcha',    cat: 'birds' },
+    { id: 'flamingo', name: 'Flamingo',      cat: 'birds' },
+    // Okean & Ekzotik (6)
+    { id: 'dolphin',  name: 'Delfin',        cat: 'ocean' },
+    { id: 'shark',    name: 'Akula',         cat: 'ocean' },
+    { id: 'octopus',  name: 'Sakkizoyoq',    cat: 'ocean' },
+    { id: 'turtle',   name: 'Toshbaqa',      cat: 'ocean' },
+    { id: 'frog',     name: 'Qurbaqa',       cat: 'ocean' },
+    { id: 'chameleon',name: 'Kameleon',      cat: 'ocean' }
+  ];
+
+  function renderBlookSVG(blookOrId, sizeCls) {
+    var b = typeof blookOrId === 'string'
+      ? (BLOOKS.find(function (x) { return x.id === blookOrId; }) || BLOOKS[0])
+      : (blookOrId || BLOOKS[0]);
+    var id = b.id;
+    var eyes = function (y, r, sep) {
+      var lx = 32 - (sep || 9.5), rx = 32 + (sep || 9.5), er = r || 3.4, ey = y || 32;
+      return '<circle cx="' + lx + '" cy="' + ey + '" r="' + er + '" fill="#111827"/>' +
+             '<circle cx="' + rx + '" cy="' + ey + '" r="' + er + '" fill="#111827"/>' +
+             '<circle cx="' + (lx + 1.1) + '" cy="' + (ey - 1.2) + '" r="' + (er * 0.38) + '" fill="#ffffff"/>' +
+             '<circle cx="' + (rx + 1.1) + '" cy="' + (ey - 1.2) + '" r="' + (er * 0.38) + '" fill="#ffffff"/>';
+    };
+    var blush = function (y, sep) {
+      var lx = 32 - (sep || 14.5), rx = 32 + (sep || 14.5), by = y || 39;
+      return '<ellipse cx="' + lx + '" cy="' + by + '" rx="4" ry="2.3" fill="#fb7185" opacity="0.45"/>' +
+             '<ellipse cx="' + rx + '" cy="' + by + '" rx="4" ry="2.3" fill="#fb7185" opacity="0.45"/>';
+    };
+    var svg = '';
+
+    switch (id) {
+      case 'lion':
+        svg = '<circle cx="32" cy="34" r="26" fill="#b45309"/>' +
+              '<path d="M32 6 L37 11 L44 8 L46 15 L53 15 L52 22 L58 26 L54 32 L58 39 L52 43 L53 50 L46 51 L43 57 L37 54 L32 59 L27 54 L21 57 L18 51 L11 50 L12 43 L6 39 L10 32 L6 26 L12 22 L11 15 L18 15 L20 8 L27 11 Z" fill="#d97706"/>' +
+              '<circle cx="17" cy="18" r="6" fill="#fbbf24"/><circle cx="17" cy="18" r="3" fill="#92400e"/>' +
+              '<circle cx="47" cy="18" r="6" fill="#fbbf24"/><circle cx="47" cy="18" r="3" fill="#92400e"/>' +
+              '<circle cx="32" cy="34" r="18" fill="#fcd34d"/>' +
+              '<ellipse cx="32" cy="40" rx="9" ry="6.5" fill="#fef3c7"/>' +
+              eyes(31, 3.2, 8.5) + blush(37, 13) +
+              '<polygon points="28,37 36,37 32,42" fill="#78350f"/>' +
+              '<path d="M27 44 Q32 48 37 44" stroke="#78350f" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+              '<line x1="15" y1="39" x2="22" y2="40" stroke="#78350f" stroke-width="1.3"/><line x1="15" y1="43" x2="22" y2="42" stroke="#78350f" stroke-width="1.3"/>' +
+              '<line x1="49" y1="39" x2="42" y2="40" stroke="#78350f" stroke-width="1.3"/><line x1="49" y1="43" x2="42" y2="42" stroke="#78350f" stroke-width="1.3"/>';
+        break;
+      case 'tiger':
+        svg = '<circle cx="15" cy="17" r="7.5" fill="#f97316"/><circle cx="15" cy="17" r="4" fill="#fef3c7"/>' +
+              '<circle cx="49" cy="17" r="7.5" fill="#f97316"/><circle cx="49" cy="17" r="4" fill="#fef3c7"/>' +
+              '<ellipse cx="32" cy="35" rx="23" ry="21" fill="#fb923c"/>' +
+              '<path d="M26 15 L32 22 L38 15 M29 14 L32 19 L35 14" stroke="#1e293b" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+              '<path d="M10 31 L18 33 M10 37 L17 37 M54 31 L46 33 M54 37 L47 37" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>' +
+              '<ellipse cx="32" cy="43" rx="11" ry="8" fill="#ffffff"/>' +
+              eyes(31, 3.3, 9.5) + blush(38, 15) +
+              '<polygon points="28,39 36,39 32,44" fill="#f43f5e"/>' +
+              '<path d="M27 46 Q32 50 37 46" stroke="#1e293b" stroke-width="2" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'fox':
+        svg = '<polygon points="10,30 16,6 30,22" fill="#ea580c"/><polygon points="14,25 18,12 25,22" fill="#1e293b"/>' +
+              '<polygon points="54,30 48,6 34,22" fill="#ea580c"/><polygon points="50,25 46,12 39,22" fill="#1e293b"/>' +
+              '<path d="M9 35 Q12 18 32 18 Q52 18 55 35 Q54 53 32 56 Q10 53 9 35 Z" fill="#f97316"/>' +
+              '<path d="M9 36 Q18 35 24 44 Q32 55 32 56 Q10 53 9 36 Z" fill="#ffffff"/>' +
+              '<path d="M55 36 Q46 35 40 44 Q32 55 32 56 Q54 53 55 36 Z" fill="#ffffff"/>' +
+              eyes(33, 3.3, 9.5) + blush(40, 15.5) +
+              '<ellipse cx="32" cy="44" rx="4.2" ry="3.2" fill="#111827"/>' +
+              '<path d="M28 49 Q32 52 36 49" stroke="#111827" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'wolf':
+        svg = '<polygon points="11,30 15,7 29,21" fill="#64748b"/><polygon points="15,25 18,13 24,21" fill="#cbd5e1"/>' +
+              '<polygon points="53,30 49,7 35,21" fill="#64748b"/><polygon points="49,25 46,13 40,21" fill="#cbd5e1"/>' +
+              '<path d="M10 36 Q12 18 32 18 Q52 18 54 36 Q52 54 32 57 Q12 54 10 36 Z" fill="#64748b"/>' +
+              '<path d="M15 37 Q22 30 32 37 Q42 30 49 37 Q48 53 32 56 Q16 53 15 37 Z" fill="#e2e8f0"/>' +
+              '<circle cx="22.5" cy="33" r="3.6" fill="#f59e0b"/><circle cx="22.5" cy="33" r="1.8" fill="#111827"/><circle cx="23.5" cy="32" r="0.9" fill="#fff"/>' +
+              '<circle cx="41.5" cy="33" r="3.6" fill="#f59e0b"/><circle cx="41.5" cy="33" r="1.8" fill="#111827"/><circle cx="42.5" cy="32" r="0.9" fill="#fff"/>' +
+              '<polygon points="27.5,41 36.5,41 32,46.5" fill="#0f172a"/>' +
+              '<path d="M27 49 Q32 52 37 49" stroke="#334155" stroke-width="2" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'panda':
+        svg = '<circle cx="15" cy="17" r="8" fill="#1e293b"/><circle cx="49" cy="17" r="8" fill="#1e293b"/>' +
+              '<ellipse cx="32" cy="36" rx="23" ry="20.5" fill="#f8fafc"/>' +
+              '<ellipse cx="22" cy="34" rx="7" ry="5.5" transform="rotate(-18 22 34)" fill="#1e293b"/>' +
+              '<ellipse cx="42" cy="34" rx="7" ry="5.5" transform="rotate(18 42 34)" fill="#1e293b"/>' +
+              '<circle cx="23" cy="33.5" r="2.3" fill="#ffffff"/><circle cx="23.5" cy="33.5" r="1.1" fill="#0f172a"/>' +
+              '<circle cx="41" cy="33.5" r="2.3" fill="#ffffff"/><circle cx="40.5" cy="33.5" r="1.1" fill="#0f172a"/>' +
+              blush(42, 14.5) +
+              '<ellipse cx="32" cy="41.5" rx="4.5" ry="3" fill="#1e293b"/>' +
+              '<path d="M27 47 Q32 51 37 47" stroke="#1e293b" stroke-width="2" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'bear':
+        svg = '<circle cx="15" cy="18" r="8" fill="#78350f"/><circle cx="15" cy="18" r="4.2" fill="#d97706"/>' +
+              '<circle cx="49" cy="18" r="8" fill="#78350f"/><circle cx="49" cy="18" r="4.2" fill="#d97706"/>' +
+              '<ellipse cx="32" cy="36" rx="23" ry="20.5" fill="#92400e"/>' +
+              '<ellipse cx="32" cy="43" rx="11.5" ry="8.5" fill="#fde68a"/>' +
+              eyes(31, 3.2, 9.5) + blush(38, 15.5) +
+              '<ellipse cx="32" cy="40" rx="4.8" ry="3.4" fill="#451a03"/>' +
+              '<path d="M27 46 Q32 50 37 46" stroke="#451a03" stroke-width="2" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'polar':
+        svg = '<circle cx="15" cy="18" r="7.5" fill="#e2e8f0"/><circle cx="15" cy="18" r="4" fill="#bae6fd"/>' +
+              '<circle cx="49" cy="18" r="7.5" fill="#e2e8f0"/><circle cx="49" cy="18" r="4" fill="#bae6fd"/>' +
+              '<ellipse cx="32" cy="36" rx="23" ry="20.5" fill="#f8fafc"/>' +
+              '<ellipse cx="32" cy="43" rx="10.5" ry="7.5" fill="#e0f2fe"/>' +
+              eyes(31, 3.2, 9.5) + blush(38, 15.5) +
+              '<ellipse cx="32" cy="40.5" rx="4.8" ry="3.4" fill="#0f172a"/>' +
+              '<path d="M27 46.5 Q32 50 37 46.5" stroke="#334155" stroke-width="2" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'koala':
+        svg = '<circle cx="11" cy="27" r="11" fill="#94a3b8"/><circle cx="12" cy="27" r="6.5" fill="#f1f5f9"/>' +
+              '<circle cx="53" cy="27" r="11" fill="#94a3b8"/><circle cx="52" cy="27" r="6.5" fill="#f1f5f9"/>' +
+              '<ellipse cx="32" cy="36" rx="19.5" ry="19" fill="#94a3b8"/>' +
+              eyes(33, 3.1, 10) + blush(40, 14) +
+              '<ellipse cx="32" cy="38" rx="5.2" ry="7.5" fill="#1e293b"/>' +
+              '<ellipse cx="30.5" cy="35" rx="1.4" ry="2.2" fill="#475569"/>' +
+              '<path d="M28 48 Q32 51 36 48" stroke="#1e293b" stroke-width="2" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'redpanda':
+        svg = '<polygon points="10,27 16,9 28,21" fill="#c2410c"/><polygon points="13,24 17,13 24,20" fill="#ffffff"/>' +
+              '<polygon points="54,27 48,9 36,21" fill="#c2410c"/><polygon points="51,24 47,13 40,20" fill="#ffffff"/>' +
+              '<ellipse cx="32" cy="36" rx="22.5" ry="20" fill="#ea580c"/>' +
+              '<ellipse cx="22" cy="26" rx="4.5" ry="2.2" fill="#ffffff"/><ellipse cx="42" cy="26" rx="4.5" ry="2.2" fill="#ffffff"/>' +
+              '<path d="M13 38 Q22 36 32 42 Q42 36 51 38 Q48 53 32 55 Q16 53 13 38 Z" fill="#ffffff"/>' +
+              '<path d="M21 36 L24 45 M43 36 L40 45" stroke="#7c2d12" stroke-width="3.2" stroke-linecap="round"/>' +
+              eyes(33, 3.2, 9.5) +
+              '<ellipse cx="32" cy="43" rx="4.2" ry="3" fill="#1e293b"/>' +
+              '<path d="M28 48 Q32 51 36 48" stroke="#1e293b" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'cat':
+        svg = '<polygon points="11,29 15,8 29,21" fill="#f59e0b"/><polygon points="14,25 17,13 24,21" fill="#fda4af"/>' +
+              '<polygon points="53,29 49,8 35,21" fill="#f59e0b"/><polygon points="50,25 47,13 40,21" fill="#fda4af"/>' +
+              '<ellipse cx="32" cy="36" rx="22.5" ry="19.5" fill="#fbbf24"/>' +
+              '<path d="M27 19 L30 24 L32 20 L34 24 L37 19" stroke="#b45309" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+              eyes(34, 3.4, 9.5) + blush(40, 15.5) +
+              '<polygon points="29,39 35,39 32,43" fill="#fb7185"/>' +
+              '<path d="M26 45 Q29 48 32 45 Q35 48 38 45" stroke="#78350f" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+              '<line x1="11" y1="38" x2="19" y2="39" stroke="#78350f" stroke-width="1.4"/><line x1="11" y1="42" x2="19" y2="41.5" stroke="#78350f" stroke-width="1.4"/>' +
+              '<line x1="53" y1="38" x2="45" y2="39" stroke="#78350f" stroke-width="1.4"/><line x1="53" y1="42" x2="45" y2="41.5" stroke="#78350f" stroke-width="1.4"/>';
+        break;
+      case 'puppy':
+        svg = '<ellipse cx="11" cy="34" rx="7.5" ry="15" transform="rotate(14 11 34)" fill="#92400e"/>' +
+              '<ellipse cx="53" cy="34" rx="7.5" ry="15" transform="rotate(-14 53 34)" fill="#92400e"/>' +
+              '<ellipse cx="32" cy="34" rx="20.5" ry="20" fill="#f59e0b"/>' +
+              '<ellipse cx="22.5" cy="31" rx="7.5" ry="7" fill="#92400e"/>' +
+              '<ellipse cx="32" cy="43" rx="11" ry="8" fill="#fef3c7"/>' +
+              eyes(31, 3.3, 9.5) +
+              '<ellipse cx="32" cy="39.5" rx="4.5" ry="3.2" fill="#1e293b"/>' +
+              '<path d="M28 47 Q32 54 36 47 Z" fill="#fb7185"/>' +
+              '<path d="M26 45 Q32 49 38 45" stroke="#451a03" stroke-width="2" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'bunny':
+        svg = '<ellipse cx="21" cy="18" rx="6.5" ry="15" transform="rotate(-8 21 18)" fill="#f8fafc"/><ellipse cx="21" cy="18" rx="3.4" ry="10.5" transform="rotate(-8 21 18)" fill="#fbcfe8"/>' +
+              '<ellipse cx="43" cy="18" rx="6.5" ry="15" transform="rotate(8 43 18)" fill="#f8fafc"/><ellipse cx="43" cy="18" rx="3.4" ry="10.5" transform="rotate(8 43 18)" fill="#fbcfe8"/>' +
+              '<ellipse cx="32" cy="40" rx="21" ry="17.5" fill="#ffffff"/>' +
+              eyes(37, 3.2, 9) + blush(43, 14.5) +
+              '<polygon points="29,42 35,42 32,45.5" fill="#fb7185"/>' +
+              '<rect x="29.5" y="47.5" width="2.3" height="3.5" rx="0.8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.6"/>' +
+              '<rect x="32.2" y="47.5" width="2.3" height="3.5" rx="0.8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.6"/>' +
+              '<path d="M27 47 Q32 49.5 37 47" stroke="#64748b" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'squirrel':
+        svg = '<polygon points="14,25 17,9 26,20" fill="#b45309"/><polygon points="50,25 47,9 38,20" fill="#b45309"/>' +
+              '<ellipse cx="32" cy="36" rx="21.5" ry="19" fill="#d97706"/>' +
+              '<circle cx="21" cy="43" r="9" fill="#fef3c7"/><circle cx="43" cy="43" r="9" fill="#fef3c7"/>' +
+              eyes(32, 3.4, 9) + blush(40, 15.5) +
+              '<ellipse cx="32" cy="39" rx="3.5" ry="2.5" fill="#451a03"/>' +
+              '<path d="M28 45 Q32 48 36 45" stroke="#451a03" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'elephant':
+        svg = '<ellipse cx="10" cy="33" rx="9.5" ry="15" fill="#94a3b8"/><ellipse cx="11" cy="33" rx="5.5" ry="10" fill="#fbcfe8" opacity="0.65"/>' +
+              '<ellipse cx="54" cy="33" rx="9.5" ry="15" fill="#94a3b8"/><ellipse cx="53" cy="33" rx="5.5" ry="10" fill="#fbcfe8" opacity="0.65"/>' +
+              '<circle cx="32" cy="33" r="19" fill="#94a3b8"/>' +
+              eyes(29, 3.1, 9) + blush(36, 13.5) +
+              '<path d="M20 40 Q21 48 25 46" stroke="#ffffff" stroke-width="3.2" fill="none" stroke-linecap="round"/>' +
+              '<path d="M44 40 Q43 48 39 46" stroke="#ffffff" stroke-width="3.2" fill="none" stroke-linecap="round"/>' +
+              '<path d="M28 36 Q28 53 35 55 Q41 55 40 49" stroke="#64748b" stroke-width="7.5" fill="none" stroke-linecap="round"/>' +
+              '<path d="M28 36 Q28 53 35 55 Q41 55 40 49" stroke="#94a3b8" stroke-width="5.2" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'giraffe':
+        svg = '<line x1="23" y1="20" x2="21" y2="8" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/><circle cx="21" cy="8" r="3.4" fill="#78350f"/>' +
+              '<line x1="41" y1="20" x2="43" y2="8" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/><circle cx="43" cy="8" r="3.4" fill="#78350f"/>' +
+              '<ellipse cx="13" cy="24" rx="6" ry="3.5" transform="rotate(-22 13 24)" fill="#fbbf24"/>' +
+              '<ellipse cx="51" cy="24" rx="6" ry="3.5" transform="rotate(22 51 24)" fill="#fbbf24"/>' +
+              '<ellipse cx="32" cy="37" rx="19" ry="20" fill="#fcd34d"/>' +
+              '<circle cx="21" cy="25" r="3.2" fill="#b45309" opacity="0.8"/><circle cx="44" cy="27" r="2.8" fill="#b45309" opacity="0.8"/><circle cx="18" cy="37" r="2.5" fill="#b45309" opacity="0.75"/>' +
+              '<ellipse cx="32" cy="46" rx="12" ry="8.5" fill="#fef3c7"/>' +
+              eyes(33, 3.2, 9) +
+              '<circle cx="27.5" cy="44" r="1.7" fill="#78350f"/><circle cx="36.5" cy="44" r="1.7" fill="#78350f"/>' +
+              '<path d="M27 50 Q32 53 37 50" stroke="#78350f" stroke-width="2" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'zebra':
+        svg = '<polygon points="27,16 32,7 37,16" fill="#1e293b"/>' +
+              '<ellipse cx="16" cy="20" rx="5.5" ry="8" transform="rotate(-25 16 20)" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>' +
+              '<ellipse cx="48" cy="20" rx="5.5" ry="8" transform="rotate(25 48 20)" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>' +
+              '<ellipse cx="32" cy="37" rx="20" ry="20" fill="#f8fafc"/>' +
+              '<path d="M14 27 L25 30 M13 34 L22 35 M50 27 L39 30 M51 34 L42 35 M28 18 L32 25 L36 18" stroke="#0f172a" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+              '<ellipse cx="32" cy="47" rx="11.5" ry="7.5" fill="#475569"/>' +
+              eyes(33, 3.2, 9.5) +
+              '<circle cx="27.5" cy="45.5" r="1.8" fill="#0f172a"/><circle cx="36.5" cy="45.5" r="1.8" fill="#0f172a"/>' +
+              '<path d="M28 50.5 Q32 53 36 50.5" stroke="#f8fafc" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'deer':
+        svg = '<path d="M22 20 L18 8 M18 13 L12 10 M18 11 L23 8" stroke="#78350f" stroke-width="2.8" fill="none" stroke-linecap="round"/>' +
+              '<path d="M42 20 L46 8 M46 13 L52 10 M46 11 L41 8" stroke="#78350f" stroke-width="2.8" fill="none" stroke-linecap="round"/>' +
+              '<ellipse cx="13" cy="25" rx="6.5" ry="3.8" transform="rotate(-20 13 25)" fill="#b45309"/>' +
+              '<ellipse cx="51" cy="25" rx="6.5" ry="3.8" transform="rotate(20 51 25)" fill="#b45309"/>' +
+              '<ellipse cx="32" cy="38" rx="19.5" ry="19" fill="#d97706"/>' +
+              '<circle cx="26" cy="25" r="2" fill="#fef3c7"/><circle cx="32" cy="23" r="1.8" fill="#fef3c7"/><circle cx="38" cy="25" r="2" fill="#fef3c7"/>' +
+              '<ellipse cx="32" cy="46" rx="9.5" ry="7" fill="#fef3c7"/>' +
+              eyes(35, 3.3, 9) + blush(41, 14) +
+              '<ellipse cx="32" cy="43" rx="4" ry="2.8" fill="#451a03"/>' +
+              '<path d="M28 49 Q32 52 36 49" stroke="#451a03" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'monkey':
+        svg = '<circle cx="11" cy="33" r="7.5" fill="#78350f"/><circle cx="11.5" cy="33" r="4.5" fill="#fde68a"/>' +
+              '<circle cx="53" cy="33" r="7.5" fill="#78350f"/><circle cx="52.5" cy="33" r="4.5" fill="#fde68a"/>' +
+              '<circle cx="32" cy="34" r="21" fill="#78350f"/>' +
+              '<path d="M16 34 Q16 22 25 22 Q32 22 32 28 Q32 22 39 22 Q48 22 48 34 Q48 52 32 53 Q16 52 16 34 Z" fill="#fde68a"/>' +
+              eyes(32, 3.2, 8.5) + blush(38, 13) +
+              '<circle cx="29.5" cy="38" r="1.3" fill="#78350f"/><circle cx="34.5" cy="38" r="1.3" fill="#78350f"/>' +
+              '<path d="M24 44 Q32 50 40 44" stroke="#78350f" stroke-width="2.3" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'capybara':
+        svg = '<circle cx="16" cy="22" r="5" fill="#78350f"/><circle cx="48" cy="22" r="5" fill="#78350f"/>' +
+              '<rect x="11" y="20" width="42" height="36" rx="17" fill="#a16207"/>' +
+              '<ellipse cx="32" cy="44" rx="14" ry="9" fill="#713f12"/>' +
+              '<line x1="19" y1="33" x2="26" y2="33" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>' +
+              '<line x1="38" y1="33" x2="45" y2="33" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>' +
+              blush(38, 15) +
+              '<circle cx="27" cy="41.5" r="1.8" fill="#1e293b"/><circle cx="37" cy="41.5" r="1.8" fill="#1e293b"/>' +
+              '<path d="M28 48 Q32 50.5 36 48" stroke="#fef3c7" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+              '<circle cx="32" cy="14" r="6.5" fill="#f97316"/><path d="M32 8 Q36 5 38 8" stroke="#22c55e" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'hedgehog':
+        svg = '<path d="M32 7 L38 14 L46 10 L48 19 L56 21 L53 30 L58 38 L50 44 L48 53 L32 54 L16 53 L14 44 L6 38 L11 30 L8 21 L16 19 L18 10 L26 14 Z" fill="#451a03"/>' +
+              '<circle cx="17" cy="25" r="5" fill="#d6d3d1"/><circle cx="47" cy="25" r="5" fill="#d6d3d1"/>' +
+              '<ellipse cx="32" cy="39" rx="18" ry="15.5" fill="#fde68a"/>' +
+              eyes(35, 3.2, 8.5) + blush(41, 13) +
+              '<circle cx="32" cy="43" r="3.8" fill="#1e293b"/>' +
+              '<path d="M28 48.5 Q32 51.5 36 48.5" stroke="#451a03" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'penguin':
+        svg = '<ellipse cx="32" cy="35" rx="22" ry="22.5" fill="#1e293b"/>' +
+              '<path d="M16 36 Q16 22 25 22 Q32 22 32 29 Q32 22 39 22 Q48 22 48 36 Q48 55 32 56 Q16 55 16 36 Z" fill="#f8fafc"/>' +
+              eyes(32, 3.3, 8.5) + blush(38, 13.5) +
+              '<polygon points="26,37 38,37 32,45" fill="#f59e0b"/>';
+        break;
+      case 'owl':
+        svg = '<polygon points="12,24 15,9 26,18" fill="#6366f1"/><polygon points="52,24 49,9 38,18" fill="#6366f1"/>' +
+              '<ellipse cx="32" cy="36" rx="22" ry="21" fill="#4f46e5"/>' +
+              '<circle cx="22.5" cy="33" r="9.5" fill="#e0e7ff"/><circle cx="41.5" cy="33" r="9.5" fill="#e0e7ff"/>' +
+              '<circle cx="22.5" cy="33" r="5.2" fill="#f59e0b"/><circle cx="41.5" cy="33" r="5.2" fill="#f59e0b"/>' +
+              eyes(33, 2.8, 9.5) +
+              '<polygon points="28,39 36,39 32,47" fill="#fbbf24"/>';
+        break;
+      case 'parrot':
+        svg = '<path d="M25 14 Q29 4 34 12 Q38 6 41 15" fill="#facc15"/>' +
+              '<circle cx="32" cy="36" r="21" fill="#ef4444"/>' +
+              '<path d="M12 41 Q32 50 52 41 Q48 56 32 57 Q16 56 12 41 Z" fill="#06b6d4"/>' +
+              '<circle cx="22" cy="31" r="7" fill="#ffffff"/><circle cx="42" cy="31" r="7" fill="#ffffff"/>' +
+              eyes(31, 3.2, 10) +
+              '<path d="M26 36 Q32 32 38 36 Q37 47 32 49 Q27 47 26 36 Z" fill="#facc15"/>' +
+              '<path d="M28 41 Q32 44 36 41" stroke="#b45309" stroke-width="1.6" fill="none"/>';
+        break;
+      case 'eagle':
+        svg = '<ellipse cx="32" cy="35" rx="21.5" ry="21.5" fill="#f8fafc"/>' +
+              '<path d="M12 43 Q22 50 32 45 Q42 50 52 43 Q48 56 32 57 Q16 56 12 43 Z" fill="#78350f"/>' +
+              '<path d="M17 26 L28 30 M47 26 L36 30" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>' +
+              eyes(32, 3.2, 9) +
+              '<path d="M26 36 Q32 32 38 36 Q37 46 32 48 Q27 46 26 36 Z" fill="#fbbf24"/>';
+        break;
+      case 'duckling':
+        svg = '<path d="M28 14 Q31 6 35 13 Q38 8 39 15" fill="#facc15"/>' +
+              '<circle cx="32" cy="36" r="21" fill="#fde047"/>' +
+              eyes(32, 3.3, 9.5) + blush(38, 14.5) +
+              '<ellipse cx="32" cy="42" rx="10.5" ry="5.5" fill="#f97316"/>' +
+              '<path d="M25 42 Q32 45.5 39 42" stroke="#c2410c" stroke-width="1.6" fill="none"/>';
+        break;
+      case 'flamingo':
+        svg = '<ellipse cx="32" cy="35" rx="20.5" ry="21" fill="#f472b6"/>' +
+              '<path d="M17 28 Q21 25 25 28 M39 28 Q43 25 47 28" stroke="#831843" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+              eyes(32, 3.2, 9.5) + blush(38, 14.5) +
+              '<path d="M26 37 Q32 34 38 37 L35 48 Q32 51 29 48 Z" fill="#fbcfe8"/>' +
+              '<path d="M29 44 L35 44 L34 49 Q32 51 30 49 Z" fill="#1e293b"/>';
+        break;
+      case 'dolphin':
+        svg = '<path d="M26 14 Q32 5 39 15" fill="#0284c7"/>' +
+              '<ellipse cx="32" cy="36" rx="22" ry="20.5" fill="#38bdf8"/>' +
+              '<path d="M13 41 Q32 35 51 41 Q48 56 32 56 Q16 56 13 41 Z" fill="#e0f2fe"/>' +
+              eyes(32, 3.3, 10) + blush(38, 15) +
+              '<path d="M24 44 Q32 50 40 44" stroke="#0369a1" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+              '<circle cx="48" cy="18" r="2.2" fill="#bae6fd"/><circle cx="52" cy="23" r="1.4" fill="#bae6fd"/>';
+        break;
+      case 'shark':
+        svg = '<polygon points="24,18 32,5 40,18" fill="#475569"/>' +
+              '<ellipse cx="32" cy="36" rx="22.5" ry="20" fill="#64748b"/>' +
+              '<path d="M12 42 Q32 34 52 42 Q48 56 32 56 Q16 56 12 42 Z" fill="#f1f5f9"/>' +
+              eyes(31, 3.2, 10) +
+              '<path d="M20 44 L24 48 L28 44 L32 48 L36 44 L40 48 L44 44" stroke="#1e293b" stroke-width="2" fill="#ffffff" stroke-linejoin="round"/>' +
+              '<line x1="13" y1="32" x2="17" y2="33" stroke="#334155" stroke-width="1.5"/><line x1="13" y1="36" x2="17" y2="36" stroke="#334155" stroke-width="1.5"/>';
+        break;
+      case 'octopus':
+        svg = '<ellipse cx="32" cy="30" rx="21.5" ry="20" fill="#a855f7"/>' +
+              '<circle cx="15" cy="51" r="5.5" fill="#9333ea"/><circle cx="26" cy="53" r="5.5" fill="#9333ea"/>' +
+              '<circle cx="38" cy="53" r="5.5" fill="#9333ea"/><circle cx="49" cy="51" r="5.5" fill="#9333ea"/>' +
+              '<circle cx="15" cy="51" r="2.2" fill="#e9d5ff"/><circle cx="26" cy="53" r="2.2" fill="#e9d5ff"/>' +
+              '<circle cx="38" cy="53" r="2.2" fill="#e9d5ff"/><circle cx="49" cy="51" r="2.2" fill="#e9d5ff"/>' +
+              eyes(30, 3.8, 9.5) + blush(37, 15) +
+              '<path d="M27 39 Q32 43 37 39" stroke="#ffffff" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'turtle':
+        svg = '<circle cx="32" cy="37" r="24" fill="#15803d"/>' +
+              '<polygon points="32,15 47,24 47,44 32,53 17,44 17,24" fill="#166534" stroke="#86efac" stroke-width="1.6"/>' +
+              '<ellipse cx="32" cy="37" rx="18.5" ry="17" fill="#4ade80"/>' +
+              eyes(33, 3.3, 8.5) + blush(39, 13.5) +
+              '<path d="M25 43 Q32 48 39 43" stroke="#14532d" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'frog':
+        svg = '<circle cx="19" cy="21" r="9" fill="#22c55e"/><circle cx="45" cy="21" r="9" fill="#22c55e"/>' +
+              '<circle cx="19" cy="21" r="5.5" fill="#ffffff"/><circle cx="45" cy="21" r="5.5" fill="#ffffff"/>' +
+              eyes(21, 3.1, 13) +
+              '<ellipse cx="32" cy="40" rx="23" ry="16.5" fill="#4ade80"/>' +
+              blush(41, 15.5) +
+              '<path d="M19 42 Q32 51 45 42" stroke="#14532d" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+        break;
+      case 'chameleon':
+        svg = '<path d="M15 26 Q32 6 49 26" fill="#0d9488"/>' +
+              '<ellipse cx="32" cy="37" rx="21.5" ry="18.5" fill="#14b8a6"/>' +
+              '<circle cx="21" cy="33" r="7.5" fill="#a3e635"/><circle cx="43" cy="33" r="7.5" fill="#a3e635"/>' +
+              '<circle cx="21" cy="33" r="4.5" fill="#fef08a"/><circle cx="43" cy="33" r="4.5" fill="#fef08a"/>' +
+              eyes(33, 2.6, 11) +
+              '<path d="M23 45 Q32 50 41 45" stroke="#134e4a" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+        break;
+      default:
+        svg = '<circle cx="32" cy="34" r="22" fill="#22d3ee"/>' + eyes(32, 3.4, 9);
+    }
+
+    return '<svg class="' + (sizeCls || 'w-12 h-12') + ' shrink-0 drop-shadow-lg" viewBox="0 0 64 64">' + svg + '</svg>';
+  }
+
+  /* --------------------------------------------------------------------------
+     4. 4 RICH PRE-LOADED UZBEK TEST SETS (WITH TEACHER DEFAULT SETTINGS)
+     -------------------------------------------------------------------------- */
+  function defaultSettings(mode) {
+    return {
+      mode: mode || 'classic',          // 'classic' | 'gold' | 'crypto' | 'factory'
+      timingMode: 'per_question',       // 'total' | 'per_question' | 'speed_race'
+      totalMinutes: 3,                  // 1..60
+      useOwnQTime: true,
+      uniformQSec: 20,                  // 5..180
+      shuffleQuestions: false,
+      shuffleAnswers: false,
+      allowLateJoin: true,
+      showFeedback: true
+    };
+  }
+
+  var BUILTIN_SETS = [
+    {
+      id: 'set-it', title: 'IT va Dasturlash', category: 'Texnologiya', description: 'HTML, CSS, JavaScript, Python va algoritmlar bo\'yicha tezkor savollar.',
+      icon: 'code', grad: 'from-cyan-500 to-blue-600', isBuiltIn: true, settings: defaultSettings('crypto'),
+      questions: [
+        { q: 'HTML qisqartmasi nimani anglatadi?', options: ['HyperText Markup Language', 'High Tech Modern Language', 'Hyper Transfer Mail Link', 'Home Tool Markup Logic'], correct: 0, time: 15 },
+        { q: 'JavaScript-da o\'zgarmas o\'zgaruvchi qaysi kalit so\'z bilan e\'lon qilinadi?', options: ['var', 'let', 'const', 'static'], correct: 2, time: 15 },
+        { q: 'HTTP protokolida 404 kodi nimani bildiradi?', options: ['Server xatosi', 'Ruxsat yo\'q', 'Sahifa topilmadi', 'Muvaffaqiyatli'], correct: 2, time: 15 },
+        { q: 'LIFO tamoyilida ishlaydigan ma\'lumotlar tuzilmasi qaysi?', options: ['Queue', 'Stack', 'Tree', 'Graph'], correct: 1, time: 20 },
+        { q: '1 bayt necha bitdan iborat?', options: ['4 bit', '8 bit', '16 bit', '32 bit'], correct: 1, time: 12 },
+        { q: 'Python dasturlash tilining yaratuvchisi kim?', options: ['Brendan Eich', 'Guido van Rossum', 'James Gosling', 'Dennis Ritchie'], correct: 1, time: 20 },
+        { q: 'CSS veb-dasturlashda nimaga javobgar?', options: ['Ma\'lumotlar bazasi', 'Veb-sahifa dizayni va uslubi', 'Server xavfsizligi', 'Tarmoq protokoli'], correct: 1, time: 15 },
+        { q: 'Git-da o\'zgarishlarni lokal saqlash buyrug\'i qaysi?', options: ['git save', 'git commit', 'git push', 'git init'], correct: 1, time: 15 }
+      ]
+    },
+    {
+      id: 'set-math', title: 'Matematika va Mantiq', category: 'Matematika', description: 'Hisoblash, geometriya va mantiqiy tenglamalar to\'plami.',
+      icon: 'calc', grad: 'from-violet-500 to-indigo-600', isBuiltIn: true, settings: defaultSettings('gold'),
+      questions: [
+        { q: '15 × 12 nechaga teng?', options: ['160', '175', '180', '190'], correct: 2, time: 15 },
+        { q: 'Uchburchakning ichki burchaklari yig\'indisi necha gradus?', options: ['90°', '180°', '270°', '360°'], correct: 1, time: 12 },
+        { q: 'Eng kichik tub son qaysi?', options: ['0', '1', '2', '3'], correct: 2, time: 15 },
+        { q: '2⁶ (2 ning 6-darajasi) nechaga teng?', options: ['32', '64', '128', '48'], correct: 1, time: 15 },
+        { q: '√144 + √81 nechaga teng?', options: ['19', '21', '23', '25'], correct: 1, time: 20 },
+        { q: '3x - 7 = 14 bo\'lsa, x nechaga teng?', options: ['5', '6', '7', '8'], correct: 2, time: 20 },
+        { q: 'Kvadratning tomoni 9 sm bo\'lsa, uning yuzi nechaga teng?', options: ['36 sm²', '72 sm²', '81 sm²', '18 sm²'], correct: 2, time: 15 },
+        { q: '1 soat necha soniyadan iborat?', options: ['600', '1800', '3600', '7200'], correct: 2, time: 12 }
+      ]
+    },
+    {
+      id: 'set-hist', title: 'O\'zbekiston Tarixi', category: 'Tarix', description: 'Buyuk allomalar, tarixiy sanalar va shaharlar haqida viktorina.',
+      icon: 'landmark', grad: 'from-amber-500 to-orange-600', isBuiltIn: true, settings: defaultSettings('classic'),
+      questions: [
+        { q: 'Amir Temur qaysi yilda tug\'ilgan?', options: ['1336-yil', '1342-yil', '1370-yil', '1405-yil'], correct: 0, time: 18 },
+        { q: 'Mirzo Ulug\'bek rasadxonasi qaysi shaharda qurilgan?', options: ['Buxoro', 'Samarqand', 'Xiva', 'Shahrisabz'], correct: 1, time: 15 },
+        { q: 'O\'zbekiston Mustaqilligi qachon e\'lon qilingan?', options: ['1990-yil 20-iyun', '1991-yil 31-avgust', '1991-yil 8-dekabr', '1992-yil 2-mart'], correct: 1, time: 15 },
+        { q: 'Al-Xorazmiy qaysi fanning asoschisi hisoblanadi?', options: ['Kimyo', 'Algebra', 'Biologiya', 'Geologiya'], correct: 1, time: 15 },
+        { q: '"Boburnoma" asarining muallifi kim?', options: ['Alisher Navoiy', 'Zahiriddin Muhammad Bobur', 'Lutfiy', 'Abulg\'oziy'], correct: 1, time: 15 },
+        { q: 'O\'zbekiston Konstitutsiyasi qachon qabul qilingan?', options: ['1991-yil 31-avgust', '1992-yil 8-dekabr', '1992-yil 2-iyul', '1993-yil 1-sentabr'], correct: 1, time: 18 },
+        { q: 'Alisher Navoiyning "Xamsa" asari nechta dostondan iborat?', options: ['3 ta', '4 ta', '5 ta', '7 ta'], correct: 2, time: 15 },
+        { q: 'Mashhur Registon maydoni qaysi shaharda joylashgan?', options: ['Toshkent', 'Samarqand', 'Andijon', 'Termiz'], correct: 1, time: 12 }
+      ]
+    },
+    {
+      id: 'set-eng', title: 'Ingliz tili (B1–B2)', category: 'Tillar', description: 'Grammatika, sinonimlar va iboralar bo\'yicha sinov.',
+      icon: 'globe', grad: 'from-rose-500 to-pink-600', isBuiltIn: true, settings: defaultSettings('factory'),
+      questions: [
+        { q: '"She ___ to London twice this year."', options: ['has been', 'have been', 'was going', 'did go'], correct: 0, time: 18 },
+        { q: 'Synonym of "Abundant":', options: ['Scarce', 'Plentiful', 'Tiny', 'Difficult'], correct: 1, time: 15 },
+        { q: '"If I ___ you, I would accept the offer."', options: ['am', 'was', 'were', 'will be'], correct: 2, time: 15 },
+        { q: 'What does the idiom "Break a leg" mean?', options: ['Get injured', 'Good luck', 'Run fast', 'Stop'], correct: 1, time: 15 },
+        { q: '"He is very interested ___ Artificial Intelligence."', options: ['on', 'at', 'in', 'with'], correct: 2, time: 12 },
+        { q: 'Antonym of "Ancient":', options: ['Old', 'Modern', 'Historic', 'Rare'], correct: 1, time: 15 },
+        { q: '"They ___ football when it started raining."', options: ['played', 'were playing', 'play', 'are playing'], correct: 1, time: 18 },
+        { q: 'Choose the correct plural of "Child":', options: ['Childs', 'Childrens', 'Children', 'Childes'], correct: 2, time: 12 }
+      ]
+    }
+  ];
+
+  var BOT_NAMES = ['Azizbek', 'Madina', 'Jasur', 'Dilnoza', 'Sardor', 'Zarina', 'Bobur', 'Nilufar'];
+  var CRYPTO_PASSWORDS = ['Kvant2026', 'OltinKod', 'KiberSher', 'NeonYulduz', 'AlfaXaker', 'MuzAjdaho', 'Toshkent01', 'BuxoroPro', 'Samarqand', 'Kosmoxon'];
+  var MODE_NAMES = { classic: 'Kahoot Klassik', gold: 'Oltin Ovchi', crypto: 'Kripto Xaker', factory: 'Blook Zavodi' };
+
+  /* --------------------------------------------------------------------------
+     5. REAL-TIME SYNC ENGINE (FIREBASE REST + LOCAL MULTI-TAB)
+     -------------------------------------------------------------------------- */
+  var RealSyncEngine = (function () {
+    var bc = null;
+    try { if (typeof BroadcastChannel !== 'undefined') bc = new BroadcastChannel('blookuz_sync_ch'); } catch (e) {}
+
+    function ensureDemoTeacher() {
+      var list = readLS(LS.TEACHERS, []);
+      if (!list.some(function (t) { return t.email === 'ustoz@blook.uz'; })) {
+        list.push({
+          id: 'teacher_demo',
+          name: 'Demo O\'qituvchi',
+          email: 'ustoz@blook.uz',
+          passHash: hashPassword('123456')
+        });
+        writeLS(LS.TEACHERS, list);
+      }
+      return list;
+    }
+    ensureDemoTeacher();
+
+    function getDbUrl() {
+      var u = readLS(LS.DB_URL, '');
+      return typeof u === 'string' ? u.replace(/\/+$/, '') : '';
+    }
+    function isCloud() { return !!getDbUrl(); }
+
+    function notifyLocal(pin) {
+      if (bc) { try { bc.postMessage({ type: 'room', pin: pin }); } catch (e) {} }
+    }
+
+    async function fbReq(path, method, body) {
+      var base = getDbUrl();
+      if (!base) return null;
+      var opts = { method: method || 'GET', headers: { 'Content-Type': 'application/json' } };
+      if (body !== undefined) opts.body = JSON.stringify(body);
+      var res = await fetch(base + '/' + path + '.json', opts);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+
+    function updateBadge() {
+      var el = document.getElementById('sync-badge');
+      if (!el) return;
+      if (isCloud()) {
+        el.className = 'flex items-center gap-1 text-[10px] font-extrabold text-emerald-400';
+        el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span><span>Bulut</span>';
+      } else {
+        el.className = 'flex items-center gap-1 text-[10px] font-extrabold text-amber-400';
+        el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span><span>Lokal</span>';
+      }
+    }
+
+    return {
+      isCloud: isCloud,
+      getDbUrl: getDbUrl,
+      setDbUrl: function (url) { writeLS(LS.DB_URL, String(url || '').replace(/\/+$/, '')); updateBadge(); },
+      clearDbUrl: function () { writeLS(LS.DB_URL, ''); updateBadge(); },
+      updateBadge: updateBadge,
+
+      testCloudConnection: async function (url) {
+        var clean = String(url || '').replace(/\/+$/, '');
+        if (!/^https:\/\/[a-zA-Z0-9._-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(clean)) {
+          return { ok: false, msg: 'Noto\'g\'ri Firebase Realtime Database havolasi!' };
+        }
+        try {
+          var res = await fetch(clean + '/blookuz_ping.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ok: true, ts: Date.now() })
+          });
+          if (!res.ok) return { ok: false, msg: 'Ulanish rad etildi (HTTP ' + res.status + '). Test mode yoqilganligini tekshiring.' };
+          return { ok: true, msg: 'Firebase Realtime Database bilan ulanish muvaffaqiyatli!' };
+        } catch (e) {
+          return { ok: false, msg: 'Tarmoq xatosi: ' + (e.message || 'ulanib bo\'lmadi') };
+        }
+      },
+
+      getSession: function () { return readLS(LS.SESSION, null); },
+      logout: function () { writeLS(LS.SESSION, null); },
+
+      getTeachers: async function () {
+        if (isCloud()) {
+          try {
+            var data = await fbReq('blookuz/teachers', 'GET');
+            return data ? Object.values(data) : ensureDemoTeacher();
+          } catch (e) {}
+        }
+        return ensureDemoTeacher();
+      },
+
+      registerTeacher: async function (name, email, pass) {
+        var em = String(email || '').trim().toLowerCase();
+        if (!name || !em || !pass || pass.length < 4) return { ok: false, error: 'Barcha maydonlarni to\'g\'ri to\'ldiring!' };
+        var list = await this.getTeachers();
+        if (list.some(function (t) { return t.email.toLowerCase() === em; })) {
+          return { ok: false, error: 'Bu email allaqachon ro\'yxatdan o\'tgan!' };
+        }
+        var teacher = { id: 't_' + Date.now(), name: name, email: em, passHash: hashPassword(pass) };
+        if (isCloud()) {
+          try { await fbReq('blookuz/teachers/' + teacher.id, 'PUT', teacher); } catch (e) {}
+        }
+        var local = ensureDemoTeacher();
+        local.push(teacher);
+        writeLS(LS.TEACHERS, local);
+        writeLS(LS.SESSION, teacher);
+        return { ok: true, teacher: teacher };
+      },
+
+      loginTeacher: async function (email, pass) {
+        var em = String(email || '').trim().toLowerCase();
+        var hash = hashPassword(pass);
+        var list = await this.getTeachers();
+        var found = list.find(function (t) { return t.email.toLowerCase() === em && t.passHash === hash; });
+        if (!found) return { ok: false, error: 'Email yoki parol noto\'g\'ri!' };
+        writeLS(LS.SESSION, found);
+        return { ok: true, teacher: found };
+      },
+
+      deleteTeacher: async function (id) {
+        if (isCloud()) { try { await fbReq('blookuz/teachers/' + id, 'DELETE'); } catch (e) {} }
+        var local = ensureDemoTeacher().filter(function (t) { return t.id !== id; });
+        writeLS(LS.TEACHERS, local);
+      },
+
+      getTeacherSets: async function (teacherId) {
+        if (isCloud()) {
+          try {
+            var data = await fbReq('blookuz/sets', 'GET');
+            if (data) return Object.values(data).filter(function (s) { return s.teacherId === teacherId; });
+          } catch (e) {}
+        }
+        return readLS(LS.SETS, []).filter(function (s) { return s.teacherId === teacherId; });
+      },
+
+      saveSet: async function (setObj) {
+        if (isCloud()) { try { await fbReq('blookuz/sets/' + setObj.id, 'PUT', setObj); } catch (e) {} }
+        var list = readLS(LS.SETS, []);
+        var idx = list.findIndex(function (s) { return s.id === setObj.id; });
+        if (idx >= 0) list[idx] = setObj; else list.unshift(setObj);
+        writeLS(LS.SETS, list);
+      },
+
+      deleteSet: async function (id) {
+        if (isCloud()) { try { await fbReq('blookuz/sets/' + id, 'DELETE'); } catch (e) {} }
+        var list = readLS(LS.SETS, []).filter(function (s) { return s.id !== id; });
+        writeLS(LS.SETS, list);
+      },
+
+      getAllRooms: async function () {
+        if (isCloud()) {
+          try {
+            var data = await fbReq('blookuz/rooms', 'GET');
+            return data ? Object.values(data) : [];
+          } catch (e) {}
+        }
+        return Object.values(readLS(LS.ROOMS, {}));
+      },
+
+      getRoom: async function (pin) {
+        if (isCloud()) {
+          try {
+            var data = await fbReq('blookuz/rooms/' + pin, 'GET');
+            if (data) return data;
+          } catch (e) {}
+        }
+        var rooms = readLS(LS.ROOMS, {});
+        return rooms[pin] || null;
+      },
+
+      createRoom: async function (room) {
+        if (isCloud()) { try { await fbReq('blookuz/rooms/' + room.pin, 'PUT', room); } catch (e) {} }
+        var rooms = readLS(LS.ROOMS, {});
+        rooms[room.pin] = room;
+        writeLS(LS.ROOMS, rooms);
+        notifyLocal(room.pin);
+      },
+
+      patchRoom: async function (pin, patch) {
+        if (isCloud()) { try { await fbReq('blookuz/rooms/' + pin, 'PATCH', patch); } catch (e) {} }
+        var rooms = readLS(LS.ROOMS, {});
+        if (rooms[pin]) {
+          Object.assign(rooms[pin], patch);
+          writeLS(LS.ROOMS, rooms);
+          notifyLocal(pin);
+        }
+      },
+
+      upsertPlayer: async function (pin, pid, player) {
+        if (isCloud()) { try { await fbReq('blookuz/rooms/' + pin + '/players/' + pid, 'PUT', player); } catch (e) {} }
+        var rooms = readLS(LS.ROOMS, {});
+        if (rooms[pin]) {
+          if (!rooms[pin].players) rooms[pin].players = {};
+          rooms[pin].players[pid] = player;
+          writeLS(LS.ROOMS, rooms);
+          notifyLocal(pin);
+        }
+      },
+
+      removePlayer: async function (pin, pid) {
+        if (isCloud()) { try { await fbReq('blookuz/rooms/' + pin + '/players/' + pid, 'DELETE'); } catch (e) {} }
+        var rooms = readLS(LS.ROOMS, {});
+        if (rooms[pin] && rooms[pin].players) {
+          delete rooms[pin].players[pid];
+          writeLS(LS.ROOMS, rooms);
+          notifyLocal(pin);
+        }
+      },
+
+      pushActivity: async function (pin, text) {
+        var r = await this.getRoom(pin);
+        if (!r) return;
+        var feed = Array.isArray(r.feed) ? r.feed.slice() : [];
+        feed.unshift({ text: text, ts: Date.now() });
+        if (feed.length > 20) feed = feed.slice(0, 20);
+        await this.patchRoom(pin, { feed: feed });
+      },
+
+      clearRooms: async function () {
+        if (isCloud()) { try { await fbReq('blookuz/rooms', 'DELETE'); } catch (e) {} }
+        writeLS(LS.ROOMS, {});
+      },
+
+      subscribeRoom: function (pin, cb) {
+        var active = true;
+        var lastJson = '';
+        var self = this;
+
+        async function check() {
+          if (!active) return;
+          var r = await self.getRoom(pin);
+          if (!active || !r) return;
+          var j = JSON.stringify(r);
+          if (j !== lastJson) {
+            lastJson = j;
+            cb(r);
+          }
+        }
+
+        function onStorage(e) { if (e.key === LS.ROOMS) check(); }
+        function onMsg(e) { if (e.data && e.data.pin === pin) check(); }
+
+        window.addEventListener('storage', onStorage);
+        if (bc) bc.addEventListener('message', onMsg);
+        var poll = setInterval(check, isCloud() ? 1200 : 700);
+        check();
+
+        return function () {
+          active = false;
+          clearInterval(poll);
+          window.removeEventListener('storage', onStorage);
+          if (bc) bc.removeEventListener('message', onMsg);
+        };
+      },
+
+      getHistory: function (teacherId) {
+        return readLS(LS.HISTORY, []).filter(function (h) { return h.teacherId === teacherId; });
+      },
+      saveHistory: function (entry) {
+        var list = readLS(LS.HISTORY, []);
+        list.unshift(entry);
+        if (list.length > 50) list = list.slice(0, 50);
+        writeLS(LS.HISTORY, list);
+      },
+
+      exportBackup: function () {
+        return JSON.stringify({
+          teachers: readLS(LS.TEACHERS, []),
+          sets: readLS(LS.SETS, []),
+          history: readLS(LS.HISTORY, [])
+        }, null, 2);
+      },
+      importBackup: function (jsonStr) {
+        var obj = JSON.parse(jsonStr);
+        if (Array.isArray(obj.teachers)) writeLS(LS.TEACHERS, obj.teachers);
+        if (Array.isArray(obj.sets)) writeLS(LS.SETS, obj.sets);
+        if (Array.isArray(obj.history)) writeLS(LS.HISTORY, obj.history);
+      },
+      resetLocal: function () {
+        Object.keys(LS).forEach(function (k) {
+          if (k !== 'DB_URL') localStorage.removeItem(LS[k]);
+        });
+        ensureDemoTeacher();
+      }
+    };
+  })();
+
+  /* --------------------------------------------------------------------------
+     7. GAME-THEMED, CRISP REAL-TIME 3D PERSPECTIVE ENGINE (Scene3D)
+     Themes: 'classic' | 'gold' | 'crypto' | 'factory'
+     -------------------------------------------------------------------------- */
+  var bg3DPlaying = true;
+  var Scene3D = (function () {
+    var currentTheme = 'classic';
+    var objects = [];
+    var particles = [];
+
+    // Helper: build extruded regular polygon prism (for 3D Coins, Hex Shields, Gears)
+    function makeExtrudedPoly(sides, r, depth, gearTeeth) {
+      var v = [], f = [];
+      var n = gearTeeth ? sides * 2 : sides;
+      for (var zSign = -1; zSign <= 1; zSign += 2) {
+        for (var i = 0; i < n; i++) {
+          var ang = (i / n) * Math.PI * 2;
+          var rad = gearTeeth ? (i % 2 === 0 ? r * 1.18 : r * 0.82) : r;
+          v.push([Math.cos(ang) * rad, Math.sin(ang) * rad, zSign * depth]);
+        }
+      }
+      var front = [], back = [];
+      for (var j = 0; j < n; j++) {
+        front.push(j);
+        back.push(n + j);
+        var nxt = (j + 1) % n;
+        f.push([j, nxt, n + nxt, n + j]);
+      }
+      f.push(front);
+      f.push(back.reverse());
+      return { v: v, f: f };
+    }
+
+    var GEOMS = {
+      cube: {
+        v: [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],
+        f: [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]]
+      },
+      octa: {
+        v: [[0,-1.35,0],[1,0,0],[0,0,1],[-1,0,0],[0,0,-1],[0,1.35,0]],
+        f: [[0,1,2],[0,2,3],[0,3,4],[0,4,1],[5,2,1],[5,3,2],[5,4,3],[5,1,4]]
+      },
+      pyramid: {
+        v: [[0,-1.3,0],[-1,0.9,-1],[1,0.9,-1],[1,0.9,1],[-1,0.9,1]],
+        f: [[0,1,2],[0,2,3],[0,3,4],[0,4,1],[1,4,3,2]]
+      },
+      prism: {
+        v: [[0,-1.15,-0.9],[1,0.85,-0.9],[-1,0.85,-0.9],[0,-1.15,0.9],[1,0.85,0.9],[-1,0.85,0.9]],
+        f: [[0,1,2],[3,5,4],[0,1,4,3],[1,2,5,4],[2,0,3,5]]
+      },
+      coin: makeExtrudedPoly(8, 1.15, 0.28, false),
+      hexShield: makeExtrudedPoly(6, 1.15, 0.42, false),
+      gear: makeExtrudedPoly(8, 1.05, 0.3, true)
+    };
+
+    var THEMES = {
+      classic: {
+        bg0: '#161f52', bg1: '#090e26', bg2: '#040611',
+        grid: 'rgba(34, 211, 238, 0.26)', horizon: 'rgba(34, 211, 238, 0.65)',
+        geoms: ['cube', 'octa', 'pyramid', 'prism'],
+        palette: [
+          { edge: '#22d3ee', r: 34,  g: 211, b: 238 },
+          { edge: '#8b5cf6', r: 139, g: 92,  b: 246 },
+          { edge: '#fb7185', r: 251, g: 113, b: 133 },
+          { edge: '#fbbf24', r: 251, g: 191, b: 36  }
+        ]
+      },
+      gold: {
+        bg0: '#0a2e22', bg1: '#061a14', bg2: '#030c09',
+        grid: 'rgba(251, 191, 36, 0.26)', horizon: 'rgba(251, 191, 36, 0.72)',
+        geoms: ['coin', 'octa', 'cube', 'coin'],
+        palette: [
+          { edge: '#fde047', r: 250, g: 204, b: 21  },
+          { edge: '#f59e0b', r: 245, g: 158, b: 11  },
+          { edge: '#34d399', r: 52,  g: 211, b: 153 },
+          { edge: '#fef08a', r: 254, g: 240, b: 138 }
+        ]
+      },
+      crypto: {
+        bg0: '#042a2b', bg1: '#04161a', bg2: '#02090c',
+        grid: 'rgba(16, 185, 129, 0.30)', horizon: 'rgba(34, 211, 238, 0.75)',
+        geoms: ['cube', 'hexShield', 'octa', 'cube'],
+        palette: [
+          { edge: '#10b981', r: 16,  g: 185, b: 129 },
+          { edge: '#22d3ee', r: 34,  g: 211, b: 238 },
+          { edge: '#34d399', r: 52,  g: 211, b: 153 },
+          { edge: '#06b6d4', r: 6,   g: 182, b: 212 }
+        ]
+      },
+      factory: {
+        bg0: '#2d1047', bg1: '#150826', bg2: '#080312',
+        grid: 'rgba(244, 114, 182, 0.28)', horizon: 'rgba(251, 146, 60, 0.72)',
+        geoms: ['gear', 'cube', 'octa', 'gear'],
+        palette: [
+          { edge: '#f472b6', r: 244, g: 114, b: 182 },
+          { edge: '#fb923c', r: 251, g: 146, b: 60  },
+          { edge: '#38bdf8', r: 56,  g: 189, b: 248 },
+          { edge: '#c084fc', r: 192, g: 132, b: 252 }
+        ]
+      }
+    };
+
+    function rebuildObjects(themeKey) {
+      var th = THEMES[themeKey] || THEMES.classic;
+      objects = [];
+      for (var i = 0; i < 16; i++) {
+        var side = i % 2 === 0 ? -1 : 1;
+        objects.push({
+          geom: GEOMS[th.geoms[i % th.geoms.length]],
+          pal: th.palette[i % th.palette.length],
+          x: side * (210 + Math.random() * 540) + (Math.random() - 0.5) * 140,
+          y: (Math.random() - 0.5) * 580,
+          z: 160 + Math.random() * 480,
+          size: 40 + Math.random() * 44,
+          rx: Math.random() * 6.28, ry: Math.random() * 6.28, rz: Math.random() * 6.28,
+          vrx: (Math.random() - 0.5) * 0.015,
+          vry: (Math.random() - 0.5) * 0.019,
+          vrz: (Math.random() - 0.5) * 0.01,
+          phase: Math.random() * 6.28
+        });
+      }
+      particles = [];
+      for (var p = 0; p < 60; p++) {
+        particles.push({
+          x: Math.random() * 2000 - 1000,
+          y: Math.random() * 1200 - 600,
+          z: 90 + Math.random() * 680,
+          r: 2 + Math.random() * 3.4,
+          pal: th.palette[p % th.palette.length],
+          speed: 0.45 + Math.random() * 0.9
+        });
+      }
+    }
+
+    function init() {
+      var canvas = document.getElementById('bg3d');
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      resize();
+      window.addEventListener('resize', resize);
+
+      var mx = 0, my = 0, tmx = 0, tmy = 0;
+      window.addEventListener('mousemove', function (e) {
+        tmx = (e.clientX / window.innerWidth - 0.5) * 2;
+        tmy = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      rebuildObjects(currentTheme);
+
+      var t = 0;
+      function drawFrame() {
+        var th = THEMES[currentTheme] || THEMES.classic;
+        var w = canvas.width, h = canvas.height;
+        mx += (tmx - mx) * 0.06;
+        my += (tmy - my) * 0.06;
+
+        var grad = ctx.createRadialGradient(w * 0.5 - mx * 60, h * 0.35 - my * 40, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+        grad.addColorStop(0, th.bg0);
+        grad.addColorStop(0.5, th.bg1);
+        grad.addColorStop(1, th.bg2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        var cx = w * 0.5 - mx * 55;
+        var cy = h * 0.48 - my * 38;
+        var fov = 520;
+
+        // 1. Moving 3D Perspective Floor Grid
+        var horizonY = h * 0.65 - my * 22;
+        ctx.save();
+        ctx.strokeStyle = th.grid;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        for (var gx = -12; gx <= 12; gx++) {
+          ctx.moveTo(cx + gx * 22, horizonY);
+          ctx.lineTo(cx + gx * 135, h + 40);
+        }
+        var gridOffset = (t * 48) % 40;
+        for (var gz = 0; gz < 12; gz++) {
+          var frac = Math.pow((gz * 40 + gridOffset) / 480, 1.7);
+          var gy = horizonY + frac * (h - horizonY + 40);
+          if (gy > horizonY) { ctx.moveTo(0, gy); ctx.lineTo(w, gy); }
+        }
+        ctx.stroke();
+
+        var hGrad = ctx.createLinearGradient(0, horizonY - 2, w, horizonY + 2);
+        hGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        hGrad.addColorStop(0.5, th.horizon);
+        hGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = hGrad;
+        ctx.fillRect(0, horizonY - 1.5, w, 3);
+        ctx.restore();
+
+        // 2. Rising glowing particles
+        for (var pi = 0; pi < particles.length; pi++) {
+          var pt = particles[pi];
+          pt.y -= pt.speed;
+          if (pt.y < -650) pt.y = 650;
+          var ps = fov / (fov + pt.z);
+          ctx.beginPath();
+          ctx.arc(cx + pt.x * ps, cy + pt.y * ps, pt.r * ps * 1.6, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(' + pt.pal.r + ',' + pt.pal.g + ',' + pt.pal.b + ',' + (0.3 + ps * 0.5) + ')';
+          ctx.fill();
+        }
+
+        // 3. Crisp 3D Polyhedra with directional lighting & glowing neon edges
+        var renderFaces = [];
+        for (var i = 0; i < objects.length; i++) {
+          var o = objects[i];
+          o.rx += o.vrx; o.ry += o.vry; o.rz += o.vrz;
+          var oy = o.y + Math.sin(t * 1.4 + o.phase) * 24;
+          var cosX = Math.cos(o.rx), sinX = Math.sin(o.rx);
+          var cosY = Math.cos(o.ry), sinY = Math.sin(o.ry);
+          var cosZ = Math.cos(o.rz), sinZ = Math.sin(o.rz);
+
+          var tVerts = [];
+          for (var vi = 0; vi < o.geom.v.length; vi++) {
+            var vx = o.geom.v[vi][0] * o.size, vy = o.geom.v[vi][1] * o.size, vz = o.geom.v[vi][2] * o.size;
+            var x1 = vx * cosY - vz * sinY, z1 = vz * cosY + vx * sinY;
+            var y2 = vy * cosX - z1 * sinX, z2 = z1 * cosX + vy * sinX;
+            var x3 = x1 * cosZ - y2 * sinZ, y3 = y2 * cosZ + x1 * sinZ;
+            var wz = o.z + z2, sc = fov / (fov + wz);
+            tVerts.push({ x: cx + (o.x + x3) * sc, y: cy + (oy + y3) * sc, wx: x3, wy: y3, wz: wz });
+          }
+
+          for (var fi = 0; fi < o.geom.f.length; fi++) {
+            var face = o.geom.f[fi];
+            var avgZ = 0;
+            for (var k = 0; k < face.length; k++) avgZ += tVerts[face[k]].wz;
+            avgZ /= face.length;
+            var v0 = tVerts[face[0]], v1 = tVerts[face[1]], v2 = tVerts[face[2]];
+            var ax = v1.wx - v0.wx, ay = v1.wy - v0.wy, az = v1.wz - v0.wz;
+            var bx = v2.wx - v0.wx, by = v2.wy - v0.wy, bz = v2.wz - v0.wz;
+            var nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+            var len = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+            var light = Math.abs((nx * 0.4 - ny * 0.7 - nz * 0.6) / len);
+            renderFaces.push({ pts: face.map(function (idx) { return tVerts[idx]; }), z: avgZ, pal: o.pal, light: light });
+          }
+        }
+
+        renderFaces.sort(function (a, b) { return b.z - a.z; });
+        for (var rf = 0; rf < renderFaces.length; rf++) {
+          var f = renderFaces[rf];
+          ctx.beginPath();
+          ctx.moveTo(f.pts[0].x, f.pts[0].y);
+          for (var j = 1; j < f.pts.length; j++) ctx.lineTo(f.pts[j].x, f.pts[j].y);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(' + f.pal.r + ',' + f.pal.g + ',' + f.pal.b + ',' + (0.18 + f.light * 0.30).toFixed(2) + ')';
+          ctx.fill();
+          ctx.strokeStyle = f.pal.edge;
+          ctx.lineWidth = 1.75;
+          ctx.stroke();
+        }
+      }
+
+      (function loop() {
+        requestAnimationFrame(loop);
+        if (bg3DPlaying) { t += 0.015; drawFrame(); }
+      })();
+      drawFrame();
+    }
+
+    return {
+      init: init,
+      setTheme: function (mode) {
+        var next = THEMES[mode] ? mode : 'classic';
+        if (next !== currentTheme) {
+          currentTheme = next;
+          rebuildObjects(next);
+        }
+      }
+    };
+  })();
+
+  /* --------------------------------------------------------------------------
+     6. SOUND ENGINE (WEB AUDIO API) & CONFETTI
+     -------------------------------------------------------------------------- */
+  var Sound = (function () {
+    var ctx = null, enabled = true;
+    function getCtx() {
+      if (!ctx) { var C = window.AudioContext || window.webkitAudioContext; if (C) ctx = new C(); }
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+    function play(freq, type, dur, vol, delay) {
+      if (!enabled) return;
+      try {
+        var c = getCtx(); if (!c) return;
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, c.currentTime + (delay || 0));
+        g.gain.setValueAtTime(vol || 0.11, c.currentTime + (delay || 0));
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + (delay || 0) + (dur || 0.12));
+        o.connect(g); g.connect(c.destination);
+        o.start(c.currentTime + (delay || 0));
+        o.stop(c.currentTime + (delay || 0) + (dur || 0.12));
+      } catch (e) {}
+    }
+    return {
+      isEnabled: function () { return enabled; },
+      toggle: function () { enabled = !enabled; return enabled; },
+      click: function () { play(540, 'triangle', 0.05, 0.08, 0); },
+      tick: function () { play(820, 'sine', 0.04, 0.06, 0); },
+      countdown: function (go) { play(go ? 988 : 523, 'triangle', go ? 0.28 : 0.12, 0.14, 0); },
+      correct: function () { play(523, 'sine', 0.1, 0.13, 0); play(659, 'sine', 0.1, 0.13, 0.08); play(784, 'sine', 0.2, 0.14, 0.16); },
+      wrong: function () { play(210, 'sawtooth', 0.14, 0.08, 0); play(155, 'sawtooth', 0.2, 0.08, 0.12); },
+      chest: function () { play(440, 'triangle', 0.1, 0.13, 0); play(660, 'triangle', 0.12, 0.13, 0.1); play(880, 'sine', 0.26, 0.15, 0.2); },
+      victory: function () { [523, 659, 784, 1046, 784, 1046].forEach(function (n, i) { play(n, 'triangle', 0.2, 0.13, i * 0.11); }); }
+    };
+  })();
+
+  var Confetti = (function () {
+    var particles = [], running = false;
+    function fire(count) {
+      var c = document.getElementById('confetti-canvas');
+      if (!c) return;
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      var cols = ['#22d3ee', '#8b5cf6', '#34d399', '#fbbf24', '#fb7185', '#ffffff'];
+      for (var i = 0; i < (count || 70); i++) {
+        particles.push({
+          x: c.width * 0.5 + (Math.random() - 0.5) * 220, y: c.height * 0.52,
+          vx: (Math.random() - 0.5) * 15, vy: -Math.random() * 14 - 4,
+          size: 6 + Math.random() * 6, color: cols[i % cols.length],
+          rot: Math.random() * 6.28, vrot: (Math.random() - 0.5) * 0.25, life: 1
+        });
+      }
+      if (!running) { running = true; loop(); }
+    }
+    function loop() {
+      var c = document.getElementById('confetti-canvas');
+      if (!c) { running = false; return; }
+      var ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.rot += p.vrot; p.life -= 0.015;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.save(); ctx.globalAlpha = p.life; ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6); ctx.restore();
+      }
+      if (particles.length > 0) requestAnimationFrame(loop);
+      else { ctx.clearRect(0, 0, c.width, c.height); running = false; }
+    }
+    return { fire: fire };
+  })();
+
+  /* --------------------------------------------------------------------------
+     8. OFFLINE-SAFE QR CODE GENERATOR (CANVAS + LIVE SCANNABLE UPGRADE)
+     -------------------------------------------------------------------------- */
+  function renderQRInto(containerId, text, size) {
+    var el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = '';
+    var sz = size || 160;
+    var canvas = document.createElement('canvas');
+    canvas.width = sz; canvas.height = sz;
+    canvas.style.borderRadius = '12px';
+    canvas.style.display = 'block';
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, sz, sz);
+    var grid = 21, pad = Math.floor(sz * 0.08), cell = (sz - pad * 2) / grid;
+    ctx.fillStyle = '#050816';
+    function finder(r, c) {
+      ctx.fillRect(pad + c * cell, pad + r * cell, 7 * cell, 7 * cell);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(pad + (c + 1) * cell, pad + (r + 1) * cell, 5 * cell, 5 * cell);
+      ctx.fillStyle = '#050816'; ctx.fillRect(pad + (c + 2) * cell, pad + (r + 2) * cell, 3 * cell, 3 * cell);
+    }
+    finder(0, 0); finder(0, grid - 7); finder(grid - 7, 0);
+    var seed = 0;
+    for (var i = 0; i < text.length; i++) seed = (seed * 31 + text.charCodeAt(i)) >>> 0;
+    for (var r = 0; r < grid; r++) {
+      for (var c = 0; c < grid; c++) {
+        if ((r < 8 && c < 8) || (r < 8 && c >= grid - 8) || (r >= grid - 8 && c < 8)) continue;
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        if ((seed >>> 24) % 2 === 0) ctx.fillRect(pad + c * cell, pad + r * cell, cell + 0.3, cell + 0.3);
+      }
+    }
+    el.appendChild(canvas);
+
+    var img = new Image();
+    img.onload = function () {
+      el.innerHTML = ''; img.style.borderRadius = '12px'; img.style.display = 'block';
+      img.width = sz; img.height = sz; el.appendChild(img);
+    };
+    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=' + sz + 'x' + sz + '&margin=8&data=' + encodeURIComponent(text);
+  }
+
+  /* --------------------------------------------------------------------------
+     9. GLOBAL UI STATE & HELPERS
+     -------------------------------------------------------------------------- */
+  var state = {
+    view: 'home',
+    teacher: RealSyncEngine.getSession(),
+    teacherSets: [],
+    teacherTab: 'tests', // 'tests' | 'history'
+    authTab: 'login',
+    adminAuth: false,
+    adminTab: 'firebase',
+    lobbyCat: 'all',
+    pendingPin: '',
+    lastNick: readLS(LS.NICK, '')
+  };
+
+  function toast(msg, type) {
+    var root = document.getElementById('toast-root');
+    var cls = {
+      info: 'bg-space-800 border-brand-cyan text-white',
+      success: 'bg-emerald-600 border-emerald-800 text-white',
+      warning: 'bg-amber-500 border-amber-700 text-space-950',
+      danger: 'bg-rose-600 border-rose-800 text-white'
+    };
+    var el = document.createElement('div');
+    el.className = 'pointer-events-auto px-4 py-3 rounded-2xl font-display font-bold text-sm shadow-2xl border-b-4 animate-pop ' + (cls[type] || cls.info);
+    el.textContent = msg;
+    root.appendChild(el);
+    setTimeout(function () {
+      el.style.opacity = '0'; el.style.transition = 'opacity 0.25s';
+      setTimeout(function () { el.remove(); }, 260);
+    }, 3200);
+  }
+
+  function openModal(html, maxW) {
+    var root = document.getElementById('modal-root');
+    var box = document.getElementById('modal-box');
+    box.className = 'w-full ' + (maxW || 'max-w-lg') + ' animate-pop my-auto';
+    box.innerHTML = html;
+    root.classList.remove('hidden');
+    root.classList.add('flex');
+  }
+
+  function closeModal() {
+    var root = document.getElementById('modal-root');
+    root.classList.add('hidden');
+    root.classList.remove('flex');
+  }
+
+  function copyStr(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg || 'Nusxalandi!', 'success'); } catch (e) { toast('Nusxalab bo\'lmadi', 'danger'); }
+    document.body.removeChild(ta);
+  }
+
+  function downloadFile(name, content, mime) {
+    var blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a'); a.href = url; a.download = name; a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 400);
+  }
+
+  function timingSummary(cfg) {
+    if (!cfg) return 'Har bir savolga vaqt';
+    if (cfg.timingMode === 'total') return 'Umumiy vaqt: ' + cfg.totalMinutes + ' daqiqa';
+    if (cfg.timingMode === 'per_question') return cfg.useOwnQTime ? 'Savolning o\'z vaqti' : 'Har savolga: ' + cfg.uniformQSec + 's';
+    return 'Tezkor poyga';
+  }
+
+  /* --------------------------------------------------------------------------
+     10. NAVIGATION RENDERING (ULTRA-CLEAN 2-ITEM NAV)
+     -------------------------------------------------------------------------- */
+  var NAV_ITEMS = [
+    { id: 'home',    label: 'O\'yinga kirish',     icon: 'key' },
+    { id: 'teacher', label: 'O\'qituvchi kabineti', icon: 'gradCap' }
+  ];
+
+  function renderNav() {
+    document.getElementById('top-nav').innerHTML = NAV_ITEMS.map(function (it) {
+      var active = state.view === it.id;
+      return '<button onclick="App.nav(\'' + it.id + '\')" class="px-4 py-1.5 rounded-xl font-display font-bold text-sm transition flex items-center gap-2 ' +
+        (active ? 'bg-gradient-to-r from-brand-cyan to-brand-violet text-white shadow' : 'text-slate-300 hover:text-white hover:bg-white/10') + '">' +
+        icon(it.icon, 'w-4 h-4') + '<span>' + it.label + '</span></button>';
+    }).join('');
+
+    document.getElementById('mobile-nav').innerHTML = NAV_ITEMS.map(function (it) {
+      var active = state.view === it.id;
+      return '<button onclick="App.nav(\'' + it.id + '\')" class="flex flex-col items-center px-5 py-1 rounded-xl gap-0.5 ' +
+        (active ? 'text-brand-cyan font-black' : 'text-slate-400 font-bold') + '">' +
+        icon(it.icon, 'w-5 h-5') + '<span class="text-[11px]">' + it.label + '</span></button>';
+    }).join('');
+  }
+
+  /* --------------------------------------------------------------------------
+     11. VIEWS: HOME (KAHOOT/BLOOKET JOIN), TEACHER CABINET, ADMIN PANEL
+     -------------------------------------------------------------------------- */
+  function renderHome(root) {
+    root.innerHTML =
+      '<div class="max-w-lg w-full mx-auto space-y-5 my-auto">' +
+        '<div class="glass-strong rounded-[32px] p-7 sm:p-10 text-center border border-white/15">' +
+          '<h1 class="font-display font-black text-3xl sm:text-4xl tracking-tight text-white mb-2">O\'yinga qo\'shiling</h1>' +
+          '<p class="text-xs sm:text-sm text-slate-300 mb-7">O\'qituvchingiz bergan 6 xonali PIN kodni kiriting</p>' +
+          '<div class="space-y-3.5">' +
+            '<input id="pin-input" type="text" inputmode="numeric" maxlength="6" value="' + esc(state.pendingPin) + '" oninput="this.value=this.value.replace(/\\D/g,\'\')" onkeydown="if(event.key===\'Enter\') App.joinByPin()" placeholder="000 000" class="w-full text-center tracking-[0.3em] font-display font-black text-3xl px-4 py-4 rounded-2xl bg-space-950/80 border-2 border-white/20 focus:border-brand-cyan focus:outline-none text-white placeholder:text-slate-600" />' +
+            '<button onclick="App.joinByPin()" class="btn-3d w-full py-4 rounded-2xl bg-gradient-to-r from-brand-cyan via-brand-violet to-brand-rose text-white font-display font-black text-xl border-b-[5px] border-indigo-950 shadow-xl flex items-center justify-center gap-2">' +
+              '<span>Kirish</span>' + icon('arrowRight', 'w-5 h-5') +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+        '<button onclick="App.nav(\'teacher\')" class="card-hover w-full glass rounded-2xl p-4 px-5 flex items-center justify-between text-left group">' +
+          '<div class="flex items-center gap-3">' +
+            '<div class="w-10 h-10 rounded-xl bg-brand-violet/20 text-brand-violet flex items-center justify-center">' + icon('gradCap', 'w-5 h-5') + '</div>' +
+            '<div>' +
+              '<div class="font-display font-bold text-sm text-white">O\'qituvchimisiz?</div>' +
+              '<div class="text-xs text-slate-400">Test yarating va jonli o\'yin boshlang</div>' +
+            '</div>' +
+          '</div>' +
+          '<span class="text-brand-cyan group-hover:translate-x-1 transition">' + icon('arrowRight', 'w-5 h-5') + '</span>' +
+        '</button>' +
+      '</div>';
+  }
+
+  async function renderTeacher(root) {
+    if (!state.teacher) {
+      var isReg = state.authTab === 'register';
+      root.innerHTML =
+        '<div class="max-w-md w-full mx-auto glass-strong rounded-3xl p-6 sm:p-8 my-auto">' +
+          '<div class="text-center mb-6">' +
+            '<div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-brand-violet to-brand-cyan text-white flex items-center justify-center mb-3 shadow-lg">' + icon('gradCap', 'w-7 h-7') + '</div>' +
+            '<h2 class="font-display font-black text-2xl">O\'qituvchi kabineti</h2>' +
+            '<p class="text-xs text-slate-400 mt-1">Testlar tuzing, qoidalarni belgilang va jonli o\'yin boshlang</p>' +
+          '</div>' +
+          '<div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-space-950/70 mb-5">' +
+            '<button onclick="App.setAuthTab(\'login\')" class="py-2 rounded-xl font-display font-bold text-sm ' + (!isReg ? 'bg-brand-violet text-white' : 'text-slate-400') + '">Kirish</button>' +
+            '<button onclick="App.setAuthTab(\'register\')" class="py-2 rounded-xl font-display font-bold text-sm ' + (isReg ? 'bg-brand-violet text-white' : 'text-slate-400') + '">Ro\'yxatdan o\'tish</button>' +
+          '</div>' +
+          '<form onsubmit="App.submitTeacherAuth(event)" class="space-y-3.5">' +
+            (isReg ? '<div><label class="text-xs font-bold text-slate-300">Ism-familiya</label><input id="t-name" required type="text" placeholder="Masalan: Aziz Karimov" class="w-full mt-1 px-4 py-3 rounded-xl bg-space-950/80 border border-white/15 text-white text-sm font-bold" /></div>' : '') +
+            '<div><label class="text-xs font-bold text-slate-300">Email</label><input id="t-email" required type="text" placeholder="ustoz@blook.uz" class="w-full mt-1 px-4 py-3 rounded-xl bg-space-950/80 border border-white/15 text-white text-sm font-bold" /></div>' +
+            '<div><label class="text-xs font-bold text-slate-300">Parol (kamida 4 belgi)</label><input id="t-pass" required minlength="4" type="password" placeholder="••••••" class="w-full mt-1 px-4 py-3 rounded-xl bg-space-950/80 border border-white/15 text-white text-sm font-bold" /></div>' +
+            '<button type="submit" class="btn-3d w-full py-3.5 rounded-2xl bg-gradient-to-r from-brand-violet to-brand-cyan text-white font-display font-black border-b-4 border-indigo-950">' + (isReg ? 'Ro\'yxatdan o\'tish' : 'Kirish') + '</button>' +
+          '</form>' +
+          '<div class="mt-4 pt-4 border-t border-white/10">' +
+            '<button onclick="App.demoTeacherLogin()" class="btn-3d w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-brand-cyan font-display font-bold text-xs border border-brand-cyan/30 flex items-center justify-center gap-2">' +
+              icon('zap', 'w-4 h-4') + '<span>Demo o\'qituvchi bilan kirish (ustoz@blook.uz / 123456)</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
+
+    state.teacherSets = await RealSyncEngine.getTeacherSets(state.teacher.id);
+    var allSets = state.teacherSets.concat(BUILTIN_SETS);
+    var history = RealSyncEngine.getHistory(state.teacher.id);
+
+    root.innerHTML =
+      '<div class="space-y-6 w-full">' +
+        '<div class="glass rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">' +
+          '<div class="flex items-center gap-3.5">' +
+            '<div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-violet to-brand-cyan text-white flex items-center justify-center shadow-lg">' + icon('gradCap', 'w-6 h-6') + '</div>' +
+            '<div>' +
+              '<h2 class="font-display font-black text-xl sm:text-2xl">' + esc(state.teacher.name) + '</h2>' +
+              '<p class="text-xs font-bold text-brand-cyan">' + esc(state.teacher.email) + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex flex-wrap gap-2">' +
+            '<button onclick="App.openImportModal()" class="btn-3d px-4 py-2.5 rounded-xl bg-white/10 font-display font-bold text-xs border border-white/15 flex items-center gap-1.5">' + icon('upload', 'w-3.5 h-3.5') + '<span>JSON Import</span></button>' +
+            '<button onclick="App.openSetEditor(null)" class="btn-3d px-5 py-2.5 rounded-xl bg-brand-cyan text-space-950 font-display font-black text-xs sm:text-sm border-b-4 border-brand-cyanDark flex items-center gap-1.5">' + icon('plus', 'w-4 h-4') + '<span>Yangi Test Tuzish</span></button>' +
+            '<button onclick="App.teacherLogout()" class="btn-3d px-4 py-2.5 rounded-xl bg-rose-500/20 text-rose-300 font-display font-bold text-xs border border-rose-500/30 flex items-center gap-1.5">' + icon('logout', 'w-3.5 h-3.5') + '<span>Chiqish</span></button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="flex gap-2">' +
+          '<button onclick="App.setTeacherTab(\'tests\')" class="px-4 py-2 rounded-xl font-display font-black text-xs sm:text-sm flex items-center gap-1.5 ' + (state.teacherTab === 'tests' ? 'bg-brand-violet text-white' : 'glass text-slate-300') + '">' + icon('book', 'w-4 h-4') + '<span>Test To\'plamlari (' + allSets.length + ')</span></button>' +
+          '<button onclick="App.setTeacherTab(\'history\')" class="px-4 py-2 rounded-xl font-display font-black text-xs sm:text-sm flex items-center gap-1.5 ' + (state.teacherTab === 'history' ? 'bg-brand-violet text-white' : 'glass text-slate-300') + '">' + icon('history', 'w-4 h-4') + '<span>O\'yinlar Tarixi (' + history.length + ')</span></button>' +
+        '</div>' +
+
+        (state.teacherTab === 'tests' ?
+          '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">' +
+            allSets.map(function (s) {
+              var cfg = s.settings || defaultSettings('classic');
+              return '<div class="card-hover glass rounded-3xl overflow-hidden flex flex-col">' +
+                '<div class="h-24 bg-gradient-to-br ' + (s.grad || 'from-cyan-500 to-blue-600') + ' p-4 flex items-center justify-between text-white">' +
+                  '<div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center">' + icon(s.icon || 'book', 'w-6 h-6') + '</div>' +
+                  '<div class="text-right">' +
+                    '<span class="px-2.5 py-1 rounded-lg bg-black/30 font-display font-bold text-xs">' + s.questions.length + ' savol</span>' +
+                    '<div class="text-[10px] font-bold mt-1 opacity-90">' + esc(MODE_NAMES[cfg.mode] || 'Klassik') + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="p-5 flex-1 flex flex-col justify-between">' +
+                  '<div class="mb-4">' +
+                    '<div class="text-[11px] font-extrabold uppercase text-brand-cyan">' + esc(s.category || 'Umumiy') + (s.isBuiltIn ? ' • Tayyor' : ' • Shaxsiy') + '</div>' +
+                    '<h3 class="font-display font-black text-lg mt-0.5">' + esc(s.title) + '</h3>' +
+                    '<p class="text-xs text-slate-400 mt-1 line-clamp-2">' + esc(s.description || timingSummary(cfg)) + '</p>' +
+                  '</div>' +
+                  '<div class="flex items-center gap-1.5">' +
+                    '<button onclick="App.openHostSetup(\'' + s.id + '\')" class="btn-3d flex-1 py-2.5 rounded-xl bg-gradient-to-r from-brand-cyan to-brand-violet text-white font-display font-black text-xs sm:text-sm border-b-4 border-indigo-950 flex items-center justify-center gap-1.5">' + icon('radio', 'w-4 h-4') + '<span>Jonli Boshlash</span></button>' +
+                    '<button onclick="App.duplicateSet(\'' + s.id + '\')" title="Nusxalash" class="btn-3d p-2.5 rounded-xl bg-white/10 text-slate-200">' + icon('copy', 'w-4 h-4') + '</button>' +
+                    '<button onclick="App.exportSetJSON(\'' + s.id + '\')" title="JSON Eksport" class="btn-3d p-2.5 rounded-xl bg-white/10 text-slate-200">' + icon('download', 'w-4 h-4') + '</button>' +
+                    (!s.isBuiltIn ? '<button onclick="App.openSetEditor(\'' + s.id + '\')" title="Tahrirlash" class="btn-3d p-2.5 rounded-xl bg-amber-500/20 text-amber-300">' + icon('edit', 'w-4 h-4') + '</button><button onclick="App.deleteTeacherSet(\'' + s.id + '\')" title="O\'chirish" class="btn-3d p-2.5 rounded-xl bg-rose-500/20 text-rose-300">' + icon('trash', 'w-4 h-4') + '</button>' : '') +
+                  '</div>' +
+                '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>' :
+          '<div class="glass rounded-3xl p-6 space-y-3">' +
+            (history.length === 0 ? '<p class="text-sm text-slate-400 text-center py-8">Hozircha o\'tkazilgan o\'yinlar tarixi yo\'q.</p>' :
+              history.map(function (h, idx) {
+                return '<div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-white/5 border border-white/10">' +
+                  '<div>' +
+                    '<div class="font-display font-black text-base">' + esc(h.setTitle) + ' <span class="text-xs text-brand-cyan font-bold">(' + esc(h.modeName) + ')</span></div>' +
+                    '<div class="text-xs text-slate-400 mt-0.5">' + new Date(h.date).toLocaleString('uz-UZ') + ' • ' + h.results.length + ' o\'quvchi • G\'olib: <b class="text-amber-300">' + esc(h.results[0] ? h.results[0].name : '-') + '</b></div>' +
+                  '</div>' +
+                  '<button onclick="App.downloadHistoryCSV(' + idx + ')" class="btn-3d px-4 py-2 rounded-xl bg-brand-emerald text-space-950 font-display font-black text-xs flex items-center gap-1.5">' + icon('download', 'w-3.5 h-3.5') + '<span>CSV Yuklash</span></button>' +
+                '</div>';
+              }).join('')) +
+          '</div>') +
+      '</div>';
+  }
+
+  async function renderAdmin(root) {
+    if (!state.adminAuth) return App.openAdminGate();
+    var isCloud = RealSyncEngine.isCloud();
+    var teachers = await RealSyncEngine.getTeachers();
+    var rooms = await RealSyncEngine.getAllRooms();
+
+    root.innerHTML =
+      '<div class="space-y-6 w-full">' +
+        '<div class="glass rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-brand-rose">' +
+          '<div class="flex items-center gap-3">' +
+            '<div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center">' + icon('shield', 'w-6 h-6') + '</div>' +
+            '<div>' +
+              '<h2 class="font-display font-black text-2xl">Admin Boshqaruv Paneli</h2>' +
+              '<p class="text-xs font-bold mt-0.5 ' + (isCloud ? 'text-emerald-400' : 'text-amber-400') + '">' +
+                (isCloud ? 'Firebase Realtime Database: Ulangan (' + esc(RealSyncEngine.getDbUrl()) + ')' : 'Lokal Rejim (Brauzer + Multi-Tab)') +
+              '</p>' +
+            '</div>' +
+          '</div>' +
+          '<button onclick="App.adminLogout()" class="btn-3d px-4 py-2 rounded-xl bg-rose-500/20 text-rose-300 font-display font-bold text-xs flex items-center gap-1.5">' + icon('logout', 'w-3.5 h-3.5') + '<span>Chiqish</span></button>' +
+        '</div>' +
+        '<div class="flex flex-wrap gap-2">' +
+          '<button onclick="App.setAdminTab(\'firebase\')" class="px-4 py-2 rounded-xl font-display font-black text-xs sm:text-sm flex items-center gap-1.5 ' + (state.adminTab === 'firebase' ? 'bg-brand-rose text-white' : 'glass') + '">' + icon('database', 'w-4 h-4') + '<span>Firebase Ulash</span></button>' +
+          '<button onclick="App.setAdminTab(\'teachers\')" class="px-4 py-2 rounded-xl font-display font-black text-xs sm:text-sm flex items-center gap-1.5 ' + (state.adminTab === 'teachers' ? 'bg-brand-rose text-white' : 'glass') + '">' + icon('users', 'w-4 h-4') + '<span>O\'qituvchilar (' + teachers.length + ')</span></button>' +
+          '<button onclick="App.setAdminTab(\'rooms\')" class="px-4 py-2 rounded-xl font-display font-black text-xs sm:text-sm flex items-center gap-1.5 ' + (state.adminTab === 'rooms' ? 'bg-brand-rose text-white' : 'glass') + '">' + icon('radio', 'w-4 h-4') + '<span>Xonalar (' + rooms.length + ')</span></button>' +
+        '</div>' +
+        (state.adminTab === 'firebase' ?
+          '<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">' +
+            '<div class="glass rounded-3xl p-6 space-y-4">' +
+              '<h3 class="font-display font-black text-xl">Firebase Realtime Database Ulash</h3>' +
+              '<div>' +
+                '<label class="text-xs font-bold text-brand-cyan">databaseURL yoki to\'liq firebaseConfig kodini tashlang:</label>' +
+                '<textarea id="adm-fb-input" rows="4" placeholder="https://loyiha-nomi-default-rtdb.firebaseio.com" class="w-full mt-1.5 p-3 rounded-xl bg-space-950/80 text-cyan-300 font-mono text-xs border border-white/15">' + esc(RealSyncEngine.getDbUrl()) + '</textarea>' +
+              '</div>' +
+              '<div class="flex flex-wrap gap-2">' +
+                '<button onclick="App.adminTestFB(false)" class="btn-3d px-4 py-2.5 rounded-xl bg-white/10 font-display font-black text-xs">Ulanishni Tekshirish</button>' +
+                '<button onclick="App.adminTestFB(true)" class="btn-3d px-5 py-2.5 rounded-xl bg-brand-emerald text-space-950 font-display font-black text-xs border-b-4 border-brand-emeraldDark">Saqlash va Ulash</button>' +
+                '<button onclick="App.adminToLocal()" class="btn-3d px-4 py-2.5 rounded-xl bg-amber-500/20 text-amber-300 font-display font-bold text-xs">Lokal rejim</button>' +
+              '</div>' +
+              '<div id="adm-fb-diag" class="text-xs font-bold text-slate-400"></div>' +
+            '</div>' +
+            '<div class="glass rounded-3xl p-6 space-y-3 text-xs sm:text-sm text-slate-300">' +
+              '<h3 class="font-display font-black text-xl text-white">Bepul Firebase Ulash Qo\'llanmasi</h3>' +
+              '<ol class="list-decimal list-inside space-y-2">' +
+                '<li><a href="https://console.firebase.google.com" target="_blank" class="text-brand-cyan underline font-bold">console.firebase.google.com</a> saytida loyiha yarating.</li>' +
+                '<li><b>Build → Realtime Database → Create Database</b> ni bosing.</li>' +
+                '<li>Rejimni <b>Start in test mode</b> qilib tanlang.</li>' +
+                '<li>Chiqgan <code>https://...-rtdb.firebaseio.com</code> havolasini chapga tashlang va saqlang.</li>' +
+              '</ol>' +
+              '<div class="pt-3 border-t border-white/10 flex flex-wrap gap-2">' +
+                '<button onclick="App.exportBackup()" class="btn-3d px-4 py-2 rounded-xl bg-brand-cyan text-space-950 font-display font-black text-xs flex items-center gap-1.5">' + icon('download', 'w-3.5 h-3.5') + '<span>Zaxira Eksport</span></button>' +
+                '<button onclick="App.openBackupImport()" class="btn-3d px-4 py-2 rounded-xl bg-white/10 font-display font-bold text-xs flex items-center gap-1.5">' + icon('upload', 'w-3.5 h-3.5') + '<span>Zaxira Import</span></button>' +
+                '<button onclick="App.resetLocalDB()" class="btn-3d px-4 py-2 rounded-xl bg-rose-500/20 text-rose-300 font-display font-bold text-xs flex items-center gap-1.5">' + icon('trash', 'w-3.5 h-3.5') + '<span>Lokal Tozalash</span></button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' : '') +
+        (state.adminTab === 'teachers' ?
+          '<div class="glass rounded-3xl p-6 space-y-3">' +
+            teachers.map(function (t) {
+              return '<div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/5 border border-white/10">' +
+                '<div><div class="font-display font-black text-sm">' + esc(t.name) + '</div><div class="text-xs text-slate-400">' + esc(t.email) + '</div></div>' +
+                '<button onclick="App.adminDelTeacher(\'' + t.id + '\')" class="btn-3d px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 text-xs font-bold flex items-center gap-1">' + icon('trash', 'w-3.5 h-3.5') + '<span>O\'chirish</span></button>' +
+              '</div>';
+            }).join('') +
+          '</div>' : '') +
+        (state.adminTab === 'rooms' ?
+          '<div class="glass rounded-3xl p-6 space-y-3">' +
+            '<div class="flex justify-end"><button onclick="App.adminClearRooms()" class="btn-3d px-4 py-2 rounded-xl bg-rose-500/20 text-rose-300 text-xs font-bold">Barcha xonalarni tozalash</button></div>' +
+            (rooms.length === 0 ? '<p class="text-sm text-slate-400">Hozircha xonalar yo\'q.</p>' : rooms.map(function (r) {
+              return '<div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/5 border border-white/10">' +
+                '<div><div class="font-display font-black text-sm">PIN: ' + r.pin + ' — ' + esc(r.setTitle) + '</div><div class="text-xs text-slate-400">' + esc(r.modeName) + ' • Holat: <b>' + r.status + '</b> • ' + Object.keys(r.players || {}).length + ' o\'quvchi</div></div>' +
+                (r.status !== 'finished' ? '<button onclick="App.adminCloseRoom(\'' + r.pin + '\')" class="btn-3d px-3 py-1.5 rounded-xl bg-rose-500 text-white text-xs font-bold">Yopish</button>' : '<span class="text-xs text-slate-500 font-bold">Yakunlangan</span>') +
+              '</div>';
+            }).join('')) +
+          '</div>' : '') +
+      '</div>';
+  }
+
+  /* --------------------------------------------------------------------------
+     12. LIVE LOBBY, IN-LOBBY CHARACTER PICKER & GAMEPLAY ENGINE
+     -------------------------------------------------------------------------- */
+  var hostSetup = null;
+  var session = null;
+  var timers = [];
+  var unsubRoom = null;
+  var qTimer = null;
+  var keyHandler = null;
+
+  function clearGameLoops() {
+    timers.forEach(clearInterval);
+    timers = [];
+    if (qTimer) { clearInterval(qTimer); qTimer = null; }
+    if (unsubRoom) { unsubRoom(); unsubRoom = null; }
+    if (keyHandler) { window.removeEventListener('keydown', keyHandler); keyHandler = null; }
+  }
+
+  function showArena() {
+    var a = document.getElementById('arena-root');
+    a.classList.remove('hidden');
+    a.classList.add('flex');
+  }
+
+  function findSetById(id) {
+    return state.teacherSets.concat(BUILTIN_SETS).find(function (s) { return s.id === id; });
+  }
+
+  /* --- TEACHER LOBBY (PROJECTOR / HOST VIEW) --- */
+  function renderHostLobby() {
+    var r = session.room;
+    var players = Object.values(r.players || {});
+    var joinUrl = window.location.href.split('?')[0] + '?pin=' + r.pin;
+
+    document.getElementById('arena-root').innerHTML =
+      '<div class="min-h-screen p-4 sm:p-8 flex flex-col max-w-6xl w-full mx-auto">' +
+        '<div class="flex flex-wrap justify-between items-center gap-3 mb-5">' +
+          '<button onclick="App.exitArena()" class="btn-3d px-4 py-2 rounded-xl bg-white/10 font-display font-bold text-sm flex items-center gap-1.5">' + icon('arrowLeft', 'w-4 h-4') + '<span>Chiqish</span></button>' +
+          '<div class="flex flex-wrap items-center gap-2">' +
+            '<span class="px-3.5 py-1.5 rounded-xl bg-brand-violet/25 border border-brand-violet/45 font-display font-bold text-xs">' + esc(r.modeName) + '</span>' +
+            '<span class="px-3.5 py-1.5 rounded-xl bg-brand-cyan/20 border border-brand-cyan/40 text-brand-cyan font-display font-bold text-xs">' + esc(timingSummary(r.settings)) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="glass-strong rounded-[32px] p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-6 items-center mb-7">' +
+          '<div class="text-center md:text-left">' +
+            '<div class="text-xs font-extrabold uppercase tracking-wider text-brand-cyan mb-1">O\'yinga qo\'shilish PIN kodi</div>' +
+            '<div class="font-display font-black text-5xl sm:text-7xl tracking-[0.16em] text-white mb-4">' + r.pin + '</div>' +
+            '<div class="flex flex-wrap justify-center md:justify-start gap-2">' +
+              '<button onclick="App.copy(\'' + r.pin + '\', \'PIN nusxalandi!\')" class="btn-3d px-4 py-2.5 rounded-xl bg-brand-cyan text-space-950 font-display font-black text-xs flex items-center gap-1.5">' + icon('copy', 'w-3.5 h-3.5') + '<span>PIN nusxalash</span></button>' +
+              '<button onclick="App.copy(\'' + joinUrl + '\', \'Havola nusxalandi!\')" class="btn-3d px-4 py-2.5 rounded-xl bg-white/15 font-display font-bold text-xs flex items-center gap-1.5">' + icon('globe', 'w-3.5 h-3.5') + '<span>Havola nusxalash</span></button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex flex-col items-center">' +
+            '<div onclick="App.openBigQR(\'' + joinUrl + '\', \'' + r.pin + '\')" id="host-qr" class="cursor-pointer bg-white p-3 rounded-2xl shadow-2xl hover:scale-105 transition mb-2"></div>' +
+            '<button onclick="App.openBigQR(\'' + joinUrl + '\', \'' + r.pin + '\')" class="text-xs font-display font-extrabold text-brand-cyan hover:underline">QR kodni kattalashtirish</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="flex flex-wrap items-center justify-between gap-3 mb-4">' +
+          '<h3 class="font-display font-black text-xl flex items-center gap-2">' + icon('users', 'w-5 h-5 text-brand-cyan') + '<span>Ishtirokchilar (' + players.length + ')</span></h3>' +
+          '<div class="flex flex-wrap gap-2">' +
+            '<button onclick="App.hostAddBots()" class="btn-3d px-4 py-2.5 rounded-xl bg-white/10 font-display font-bold text-xs flex items-center gap-1.5">' + icon('plus', 'w-3.5 h-3.5') + '<span>+ Sinov boti qo\'shish</span></button>' +
+            '<button onclick="App.hostStartCountdown()" ' + (players.length === 0 ? 'disabled' : '') + ' class="btn-3d px-8 py-3 rounded-2xl bg-brand-emerald text-space-950 font-display font-black text-base border-b-4 border-brand-emeraldDark flex items-center gap-2">' + icon('play', 'w-4 h-4') + '<span>O\'yinni Boshlash</span></button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">' +
+          (players.length === 0 ? '<div class="col-span-full glass rounded-3xl text-center py-12 text-slate-300 font-bold">O\'quvchilar PIN yoki QR kod orqali qo\'shilishini kutmoqdamiz...</div>' :
+            players.map(function (p) {
+              return '<div class="glass rounded-2xl p-3 flex items-center justify-between gap-2 group animate-pop">' +
+                '<div class="flex items-center gap-2.5 min-w-0">' +
+                  renderBlookSVG(p.avatar, 'w-11 h-11') +
+                  '<div class="min-w-0"><div class="font-display font-bold text-sm truncate">' + esc(p.name) + '</div>' + (p.isBot ? '<div class="text-[10px] text-slate-400 font-bold">Sinov boti</div>' : '') + '</div>' +
+                '</div>' +
+                '<button onclick="App.hostKick(\'' + p.id + '\')" title="Chiqarish" class="opacity-60 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-rose-500/20 text-rose-400">' + icon('x', 'w-4 h-4') + '</button>' +
+              '</div>';
+            }).join('')) +
+        '</div>' +
+      '</div>';
+
+    setTimeout(function () { renderQRInto('host-qr', joinUrl, 160); }, 30);
+  }
+
+  /* --- STUDENT WAITING LOBBY WITH REAL-TIME IN-LOBBY 32-ANIMAL SELECTION --- */
+  function renderStudentLobby(r) {
+    var players = Object.values(r.players || {});
+    var me = (r.players && r.players[session.myId]) || { name: session.myName, avatar: session.myAvatar };
+    var takenMap = {};
+    players.forEach(function (p) {
+      if (p.id !== session.myId) takenMap[p.avatar] = p.name;
+    });
+    var filtered = state.lobbyCat === 'all' ? BLOOKS : BLOOKS.filter(function (b) { return b.cat === state.lobbyCat; });
+
+    document.getElementById('arena-root').innerHTML =
+      '<div class="min-h-screen p-4 sm:p-6 flex flex-col max-w-5xl w-full mx-auto">' +
+        '<div class="flex items-center justify-between gap-2 mb-4">' +
+          '<button onclick="App.exitArena()" class="btn-3d px-3.5 py-2 rounded-xl bg-white/10 font-display font-bold text-xs flex items-center gap-1.5">' + icon('arrowLeft', 'w-4 h-4') + '<span>Chiqish</span></button>' +
+          '<span class="px-3.5 py-1.5 rounded-xl bg-brand-cyan/15 border border-brand-cyan/35 text-brand-cyan font-display font-bold text-xs">PIN: ' + r.pin + ' • ' + esc(r.modeName) + '</span>' +
+        '</div>' +
+
+        '<div class="glass-strong rounded-3xl p-5 sm:p-6 text-center mb-5">' +
+          '<div class="inline-flex p-2.5 rounded-full bg-brand-cyan/15 ring-4 ring-brand-cyan/40 mb-3 animate-bob">' + renderBlookSVG(me.avatar, 'w-24 h-24') + '</div>' +
+          '<h2 class="font-display font-black text-2xl sm:text-3xl text-white">' + esc(me.name) + '</h2>' +
+          '<p class="text-xs sm:text-sm font-bold text-brand-emerald mt-1">Xonaga muvaffaqiyatli ulandingiz! O\'yin boshlanishini kuting...</p>' +
+        '</div>' +
+
+        '<div class="glass rounded-3xl p-4 sm:p-6 flex-1">' +
+          '<div class="flex flex-wrap items-center justify-between gap-3 mb-4">' +
+            '<div>' +
+              '<h3 class="font-display font-black text-lg text-white">Personaj tanlang</h3>' +
+              '<p class="text-[11px] font-bold text-slate-400">O\'yin boshlanguncha istalgan hayvonchani almashtirishingiz mumkin</p>' +
+            '</div>' +
+            '<div class="flex flex-wrap gap-1.5">' +
+              BLOOK_CATS.map(function (c) {
+                var act = state.lobbyCat === c.id;
+                return '<button onclick="App.setLobbyCat(\'' + c.id + '\')" class="px-3 py-1.5 rounded-xl font-display font-bold text-xs transition ' +
+                  (act ? 'bg-brand-cyan text-space-950' : 'bg-white/10 text-slate-300 hover:bg-white/15') + '">' + c.label + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2.5">' +
+            filtered.map(function (b) {
+              var isMine = me.avatar === b.id;
+              var takenBy = takenMap[b.id];
+              return '<button onclick="App.selectLobbyCharacter(\'' + b.id + '\')" class="relative p-2 rounded-2xl transition flex flex-col items-center text-center ' +
+                (isMine ? 'bg-brand-cyan/25 ring-4 ring-brand-cyan scale-105' : 'bg-white/5 hover:bg-white/15 border border-white/10') + '">' +
+                renderBlookSVG(b, 'w-12 h-12 sm:w-14 sm:h-14') +
+                '<span class="text-[11px] font-display font-bold mt-1 truncate w-full">' + b.name + '</span>' +
+                (takenBy ? '<span class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-md bg-space-950 border border-white/20 text-[9px] font-bold text-amber-300 truncate max-w-[66px]">' + esc(takenBy) + '</span>' : '') +
+              '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /* --- 3-2-1 COUNTDOWN SCREEN --- */
+  function showCountdownScreen(onDone) {
+    var num = 3;
+    function step() {
+      if (!session) return;
+      Sound.countdown(num === 0);
+      document.getElementById('arena-root').innerHTML =
+        '<div class="min-h-screen flex flex-col items-center justify-center p-6 text-center">' +
+          '<div class="text-sm font-display font-extrabold uppercase tracking-widest text-brand-cyan mb-4">' + esc(session.modeName) + '</div>' +
+          '<div class="animate-cd font-display font-black text-8xl sm:text-9xl bg-gradient-to-br from-brand-cyan via-brand-violet to-brand-rose bg-clip-text text-transparent">' +
+            (num > 0 ? num : 'BOSHLA!') +
+          '</div>' +
+        '</div>';
+      if (num > 0) {
+        num--;
+        setTimeout(step, 850);
+      } else {
+        setTimeout(onDone, 650);
+      }
+    }
+    step();
+  }
+
+  /* --- TEACHER LIVE HOST SCREEN (LEADERBOARD + ACTIVITY FEED) --- */
+  function renderHostLive() {
+    var r = session.room;
+    var sorted = Object.values(r.players || {}).sort(function (a, b) { return b.score - a.score; });
+    var isTotal = r.settings.timingMode === 'total';
+    var timerText = isTotal ? fmtSec((r.endTime - Date.now()) / 1000) : fmtStopwatch(Date.now() - (r.startTime || Date.now()));
+    var feed = Array.isArray(r.feed) ? r.feed : [];
+
+    document.getElementById('arena-root').innerHTML =
+      '<div class="min-h-screen p-4 sm:p-8 flex flex-col max-w-6xl w-full mx-auto">' +
+        '<div class="flex flex-wrap items-center justify-between gap-3 mb-6">' +
+          '<div>' +
+            '<div class="text-xs font-extrabold text-brand-cyan uppercase">Jonli Monitoring • PIN: ' + r.pin + '</div>' +
+            '<h2 class="font-display font-black text-2xl sm:text-3xl">' + esc(r.setTitle) + ' <span class="text-brand-violet">(' + esc(r.modeName) + ')</span></h2>' +
+          '</div>' +
+          '<div class="flex items-center gap-3">' +
+            '<div id="host-timer" class="px-5 py-2 rounded-2xl bg-space-950/80 border border-brand-cyan/50 font-mono font-black text-2xl text-brand-cyan">' + timerText + '</div>' +
+            '<button onclick="App.hostEndGame()" class="btn-3d px-5 py-2.5 rounded-2xl bg-brand-rose text-white font-display font-black text-sm border-b-4 border-brand-roseDark">O\'yinni yakunlash</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1">' +
+          '<div class="lg:col-span-2 glass-strong rounded-3xl p-5 sm:p-6 space-y-2.5">' +
+            '<h3 class="font-display font-black text-lg mb-3 flex items-center gap-2">' + icon('trophy', 'w-5 h-5 text-brand-gold') + '<span>Jonli Reyting</span></h3>' +
+            sorted.map(function (p, i) {
+              var badge = i === 0 ? 'bg-amber-400 text-space-950' : i === 1 ? 'bg-slate-300 text-space-950' : i === 2 ? 'bg-orange-400 text-space-950' : 'bg-white/10 text-slate-300';
+              var prog = (p.answered || 0) + '/' + r.questions.length + ' savol';
+              var acc = (p.accuracy != null ? p.accuracy + '% aniqlik' : '100%');
+              return '<div class="flex items-center justify-between p-3.5 rounded-2xl bg-white/5 border border-white/10">' +
+                '<div class="flex items-center gap-3">' +
+                  '<span class="w-8 h-8 rounded-xl flex items-center justify-center font-display font-black ' + badge + '">' + (i + 1) + '</span>' +
+                  renderBlookSVG(p.avatar, 'w-10 h-10') +
+                  '<div><div class="font-display font-bold text-base">' + esc(p.name) + '</div><div class="text-[11px] text-slate-400">' + prog + ' • ' + acc + '</div></div>' +
+                '</div>' +
+                '<span class="font-display font-black text-xl text-brand-cyan">' + p.score + '</span>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+          '<div class="glass rounded-3xl p-5 flex flex-col">' +
+            '<h3 class="font-display font-black text-lg mb-3 flex items-center gap-2">' + icon('activity', 'w-5 h-5 text-brand-emerald') + '<span>Jonli Hodisalar</span></h3>' +
+            '<div class="space-y-2 overflow-y-auto max-h-[460px] flex-1">' +
+              (feed.length === 0 ? '<p class="text-xs text-slate-400">O\'yin hodisalari shu yerda ko\'rinadi...</p>' :
+                feed.map(function (f) {
+                  return '<div class="p-3 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200 animate-pop">' + esc(f.text) + '</div>';
+                }).join('')) +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /* --- STUDENT GAMEPLAY ARENA --- */
+  function renderCryptoPasswordPick() {
+    var picks = shuffleArr(CRYPTO_PASSWORDS).slice(0, 3);
+    document.getElementById('arena-root').innerHTML =
+      '<div class="min-h-screen flex flex-col items-center justify-center p-6 text-center">' +
+        '<div class="w-16 h-16 rounded-2xl bg-brand-cyan/20 text-brand-cyan flex items-center justify-center mb-4">' + icon('lock', 'w-8 h-8') + '</div>' +
+        '<h2 class="font-display font-black text-3xl text-brand-cyan mb-2">Maxfiy Kripto Parolni Tanlang</h2>' +
+        '<p class="text-xs text-slate-300 mb-6">Raqiblar sizni xak qilmoqchi bo\'lsa, shu parolni topishi kerak.</p>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-xl w-full">' +
+          picks.map(function (pw) {
+            return '<button onclick="App.pickCryptoPass(\'' + pw + '\')" class="btn-3d glass-strong rounded-2xl p-5 border-2 border-brand-cyan/60 font-mono font-black text-lg text-brand-cyan hover:bg-brand-cyan/20">' + pw + '</button>';
+          }).join('') +
+        '</div>' +
+      '</div>';
+  }
+
+  function startStudentGameplay() {
+    session.startTime = Date.now();
+    renderStudentArenaShell();
+
+    var mainTick = setInterval(function () {
+      if (!session) return clearInterval(mainTick);
+      if (session.mode === 'factory') {
+        var mult = Date.now() < session.boostUntil ? 2 : 1;
+        var cps = 0;
+        session.factory.forEach(function (sl) { if (sl) cps += sl.rate * sl.level * mult; });
+        if (cps > 0) addStudentScore(session.myId, cps);
+      }
+      updateStudentHUD();
+    }, 1000);
+    timers.push(mainTick);
+
+    if (session.settings.timingMode === 'speed_race') {
+      var sw = setInterval(function () {
+        if (!session) return clearInterval(sw);
+        var el = document.getElementById('p-timer');
+        if (el) el.textContent = fmtStopwatch(Date.now() - session.startTime);
+      }, 100);
+      timers.push(sw);
+    }
+  }
+
+  function addStudentScore(pid, delta) {
+    var p = session.players[pid];
+    if (!p) return;
+    p.score = Math.max(0, Math.round(p.score + delta));
+    p.answered = session.answered;
+    p.accuracy = session.answered > 0 ? Math.round((session.correctCount / session.answered) * 100) : 100;
+    updateStudentHUD();
+    RealSyncEngine.upsertPlayer(session.pin, pid, p);
+  }
+
+  function updateStudentHUD() {
+    var qEl = document.getElementById('p-qcount');
+    var tEl = document.getElementById('p-timer');
+    var sEl = document.getElementById('p-score');
+    var stEl = document.getElementById('p-streak');
+    if (!tEl || !session) return;
+
+    if (qEl) {
+      qEl.textContent = session.settings.timingMode === 'total'
+        ? 'Savol #' + (session.qIdx + 1)
+        : 'Savol ' + Math.min(session.qIdx + 1, session.questions.length) + ' / ' + session.questions.length;
+    }
+
+    if (session.settings.timingMode === 'total') {
+      var left = Math.max(0, Math.ceil((session.endTime - Date.now()) / 1000));
+      tEl.textContent = fmtSec(left);
+      updateTimerBar(left / (session.settings.totalMinutes * 60));
+    } else if (session.settings.timingMode === 'speed_race') {
+      tEl.textContent = fmtStopwatch(Date.now() - session.startTime);
+      updateTimerBar(session.qIdx / Math.max(1, session.questions.length), true);
+    }
+
+    var me = session.players[session.myId];
+    if (sEl && me) sEl.textContent = me.score;
+    if (stEl) stEl.textContent = session.streak;
+  }
+
+  function updateTimerBar(ratio, isProgress) {
+    var bar = document.getElementById('hud-timer-bar');
+    if (!bar) return;
+    bar.style.width = Math.max(0, Math.min(100, ratio * 100)) + '%';
+    if (isProgress) {
+      bar.className = 'h-full bg-gradient-to-r from-brand-cyan to-brand-violet transition-all duration-300';
+      return;
+    }
+    if (ratio > 0.5) bar.className = 'h-full bg-emerald-400 transition-all duration-300';
+    else if (ratio > 0.25) bar.className = 'h-full bg-amber-400 transition-all duration-300';
+    else bar.className = 'h-full bg-rose-500 transition-all duration-300';
+  }
+
+  function renderStudentArenaShell() {
+    var me = session.players[session.myId] || { name: session.myName, avatar: session.myAvatar, score: 0 };
+    var scoreLabel = session.mode === 'gold' ? 'Oltin' : session.mode === 'crypto' ? 'Kripto' : session.mode === 'factory' ? '$' : 'Ball';
+
+    document.getElementById('arena-root').innerHTML =
+      '<div class="min-h-screen flex flex-col">' +
+        '<div class="glass-strong px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-white/10">' +
+          '<div class="flex items-center gap-2.5">' +
+            renderBlookSVG(me.avatar, 'w-9 h-9') +
+            '<div>' +
+              '<div class="font-display font-black text-sm leading-tight">' + esc(me.name) + '</div>' +
+              '<div id="p-qcount" class="text-[11px] font-bold text-slate-400">Savol 1</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex items-center gap-2">' +
+            '<div class="px-3 py-1.5 rounded-xl bg-orange-500/15 border border-orange-400/35 text-orange-300 font-display font-black text-xs flex items-center gap-1">' + icon('flame', 'w-3.5 h-3.5') + '<span id="p-streak">0</span></div>' +
+            '<div class="px-3.5 py-1.5 rounded-xl bg-brand-cyan/15 border border-brand-cyan/40 text-brand-cyan font-display font-black text-sm"><span id="p-score">' + me.score + '</span> <span class="text-[11px] opacity-80">' + scoreLabel + '</span></div>' +
+            '<div class="px-3.5 py-1.5 rounded-xl bg-space-950 border border-white/15 font-mono font-black text-white text-sm flex items-center gap-1.5">' + icon('clock', 'w-3.5 h-3.5 text-brand-cyan') + '<span id="p-timer">00:00</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="w-full h-2.5 bg-space-950 overflow-hidden"><div id="hud-timer-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width:100%"></div></div>' +
+        '<div id="p-stage" class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 flex flex-col justify-center relative"></div>' +
+      '</div>';
+
+    if (keyHandler) window.removeEventListener('keydown', keyHandler);
+    keyHandler = function (e) {
+      if (!session || session.awaitingAnswer !== true) return;
+      var k = e.key.toLowerCase();
+      var map = { '1': 0, 'a': 0, '2': 1, 'b': 1, '3': 2, 'c': 2, '4': 3, 'd': 3 };
+      if (map[k] !== undefined) { e.preventDefault(); App.answerQ(map[k]); }
+    };
+    window.addEventListener('keydown', keyHandler);
+
+    updateStudentHUD();
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    if (qTimer) { clearInterval(qTimer); qTimer = null; }
+    if (session.settings.timingMode !== 'total' && session.qIdx >= session.questions.length) {
+      finishStudentRun();
+      return;
+    }
+
+    var q = session.questions[session.qIdx % session.questions.length];
+    session.awaitingAnswer = true;
+    session.qStartTime = Date.now();
+    updateStudentHUD();
+
+    // Kahoot-inspired 2x2 vibrant color + geometric shape buttons
+    var cards = [
+      { bg: 'bg-rose-600 border-rose-800 hover:bg-rose-500 text-white',      badge: 'bg-rose-800/80 text-white',       shape: 'shapeTriangle', letter: 'A' },
+      { bg: 'bg-sky-600 border-sky-800 hover:bg-sky-500 text-white',         badge: 'bg-sky-800/80 text-white',        shape: 'shapeDiamond',  letter: 'B' },
+      { bg: 'bg-amber-500 border-amber-700 hover:bg-amber-400 text-space-950', badge: 'bg-amber-700/80 text-amber-50', shape: 'shapeCircle',   letter: 'C' },
+      { bg: 'bg-emerald-600 border-emerald-800 hover:bg-emerald-500 text-white', badge: 'bg-emerald-800/80 text-white', shape: 'shapeSquare',  letter: 'D' }
+    ];
+
+    var factoryBar = session.mode === 'factory' ?
+      '<div class="glass rounded-2xl p-3 mb-4 space-y-2">' +
+        '<div class="flex items-center justify-between text-xs font-extrabold">' +
+          '<span class="text-brand-cyan flex items-center gap-1.5">' + icon('factory', 'w-4 h-4') + '<span>Zavod (Bosib darajani oshiring — $40)</span></span>' +
+          '<button onclick="App.buyFever()" class="btn-3d px-3 py-1 rounded-xl bg-brand-violet text-white font-display font-black">' + (Date.now() < session.boostUntil ? '2x FAOL!' : '2x Tezlik ($60)') + '</button>' +
+        '</div>' +
+        '<div class="grid grid-cols-6 gap-2">' +
+          session.factory.map(function (sl, idx) {
+            return sl ? '<button onclick="App.upgradeWorker(' + idx + ')" class="btn-3d p-2 rounded-xl bg-white/10 border border-brand-cyan/40 flex flex-col items-center">' + renderBlookSVG(sl.blook, 'w-8 h-8') + '<div class="text-[10px] font-black text-emerald-400 mt-0.5">Lv' + sl.level + ' • $' + (sl.rate * sl.level) + '/s</div></button>' :
+              '<div class="p-2 rounded-xl bg-white/5 border border-dashed border-white/15 flex items-center justify-center text-slate-500 text-xs">+</div>';
+          }).join('') +
+        '</div>' +
+      '</div>' : '';
+
+    document.getElementById('p-stage').innerHTML =
+      factoryBar +
+      '<div id="q-card" class="glass-strong rounded-3xl p-6 sm:p-10 text-center mb-5 border border-white/15 shadow-2xl">' +
+        '<h2 class="font-display font-black text-xl sm:text-3xl leading-snug text-white">' + esc(q.q) + '</h2>' +
+      '</div>' +
+      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">' +
+        q.options.map(function (o, i) {
+          return '<button id="ans-btn-' + i + '" onclick="App.answerQ(' + i + ')" class="btn-3d ' + cards[i].bg + ' rounded-2xl p-4 sm:p-5 border-b-[6px] font-display font-bold text-base sm:text-lg text-left shadow-xl flex items-center gap-3.5">' +
+            '<span class="w-10 h-10 rounded-xl ' + cards[i].badge + ' flex items-center justify-center shrink-0">' + icon(cards[i].shape, 'w-5 h-5') + '</span>' +
+            '<span class="flex-1 leading-snug">' + esc(o) + '</span>' +
+            '<span class="text-xs font-black opacity-60 hidden sm:inline">' + cards[i].letter + '</span>' +
+          '</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="text-center mt-3.5 text-[11px] text-slate-400 font-semibold hidden sm:block">Tezkor tugmalar: 1–4 yoki A–D</div>' +
+      '<div id="q-feedback-bar" class="mt-4"></div>';
+
+    if (session.settings.timingMode === 'per_question') {
+      var qSec = session.settings.useOwnQTime ? (parseInt(q.time, 10) || 20) : session.settings.uniformQSec;
+      session.qTotalSec = qSec;
+      session.qLeft = qSec;
+      var tEl = document.getElementById('p-timer');
+      if (tEl) tEl.textContent = fmtSec(session.qLeft);
+      updateTimerBar(1);
+
+      qTimer = setInterval(function () {
+        session.qLeft--;
+        var tEl2 = document.getElementById('p-timer');
+        if (tEl2) tEl2.textContent = fmtSec(session.qLeft);
+        updateTimerBar(session.qLeft / session.qTotalSec);
+        if (session.qLeft <= 5 && session.qLeft > 0) Sound.tick();
+        if (session.qLeft <= 0) { clearInterval(qTimer); qTimer = null; App.answerQ(-1); }
+      }, 1000);
+    }
+  }
+
+  function finishStudentRun() {
+    if (!session) return;
+    if (qTimer) { clearInterval(qTimer); qTimer = null; }
+    var elapsed = Date.now() - session.startTime;
+    var acc = session.answered > 0 ? Math.round((session.correctCount / session.answered) * 100) : 0;
+    var me = session.players[session.myId];
+    if (me) {
+      me.accuracy = acc;
+      me.finishMs = elapsed;
+      if (session.settings.timingMode === 'speed_race' && session.correctCount > 0) {
+        me.score += Math.max(0, Math.round((session.questions.length * 160) - (elapsed / 250)));
+      }
+      RealSyncEngine.upsertPlayer(session.pin, session.myId, me);
+      RealSyncEngine.pushActivity(session.pin, me.name + ' barcha savollarni yakunladi (' + acc + '% aniqlik)!');
+    }
+    document.getElementById('p-stage').innerHTML =
+      '<div class="glass-strong rounded-3xl p-8 text-center animate-pop max-w-md mx-auto">' +
+        '<div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-4">' + icon('trophy', 'w-8 h-8') + '</div>' +
+        '<h3 class="font-display font-black text-2xl mb-2">Barcha savollar yakunlandi!</h3>' +
+        '<p class="text-xs text-slate-300 mb-5">O\'qituvchi o\'yinni yakunlashini kuting. Natijangiz saqlandi.</p>' +
+        '<div class="grid grid-cols-2 gap-3 text-center">' +
+          '<div class="p-3 rounded-2xl bg-white/5"><div class="text-[11px] text-slate-400">Aniqlik</div><div class="font-display font-black text-xl text-emerald-400">' + acc + '%</div></div>' +
+          '<div class="p-3 rounded-2xl bg-white/5"><div class="text-[11px] text-slate-400">Vaqt</div><div class="font-mono font-black text-xl text-brand-cyan">' + fmtStopwatch(elapsed) + '</div></div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function showInlineFeedback(ok, msg, floatTxt) {
+    var fb = document.getElementById('q-feedback-bar');
+    if (fb) {
+      fb.innerHTML =
+        '<div class="rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 animate-pop ' + (ok ? 'bg-emerald-600 border border-emerald-400' : 'bg-rose-600 border border-rose-400') + '">' +
+          '<div class="font-display font-black text-sm sm:text-base flex items-center gap-2">' + icon(ok ? 'check' : 'x', 'w-5 h-5') + '<span>' + esc(msg) + '</span></div>' +
+          '<button onclick="App.nextQ()" class="btn-3d px-6 py-2 rounded-xl bg-white text-space-950 font-display font-black text-sm flex items-center gap-1.5"><span>Keyingi savol</span>' + icon('arrowRight', 'w-4 h-4') + '</button>' +
+        '</div>';
+    }
+    if (ok && floatTxt) {
+      var st = document.getElementById('p-stage');
+      var fl = document.createElement('div');
+      fl.className = 'animate-float-score pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 font-display font-black text-3xl text-emerald-300 drop-shadow-lg';
+      fl.textContent = floatTxt;
+      st.appendChild(fl);
+      setTimeout(function () { fl.remove(); }, 950);
+    }
+  }
+
+  function showFullFeedback(ok, msg) {
+    document.getElementById('p-stage').innerHTML =
+      '<div class="rounded-3xl p-8 sm:p-10 text-center shadow-2xl animate-pop ' + (ok ? 'bg-emerald-600 border-b-8 border-emerald-800' : 'bg-rose-600 border-b-8 border-rose-800') + '">' +
+        '<div class="w-14 h-14 mx-auto rounded-2xl bg-white/15 flex items-center justify-center mb-4">' + icon(ok ? 'check' : 'x', 'w-8 h-8') + '</div>' +
+        '<h3 class="font-display font-black text-2xl sm:text-3xl mb-6">' + esc(msg) + '</h3>' +
+        '<button onclick="App.nextQ()" class="btn-3d px-8 py-3 rounded-2xl bg-white text-space-950 font-display font-black text-lg border-b-4 border-slate-300 inline-flex items-center gap-2"><span>Keyingi savol</span>' + icon('arrowRight', 'w-5 h-5') + '</button>' +
+      '</div>';
+  }
+
+  /* --- FINAL PODIUM SCREEN --- */
+  function renderPodium(playersArr, isHost) {
+    Sound.victory();
+    Confetti.fire(130);
+    var sorted = playersArr.slice().sort(function (a, b) { return b.score - a.score; });
+    var p1 = sorted[0], p2 = sorted[1], p3 = sorted[2];
+    window._lastPodiumResults = sorted;
+
+    function meta(p) {
+      var parts = [p.score + ' ball'];
+      if (p.accuracy != null) parts.push(p.accuracy + '%');
+      return parts.join(' • ');
+    }
+
+    document.getElementById('arena-root').innerHTML =
+      '<div class="min-h-screen p-6 flex flex-col items-center justify-center text-center max-w-4xl w-full mx-auto">' +
+        '<div class="w-16 h-16 rounded-2xl bg-amber-400/20 text-amber-400 flex items-center justify-center mb-3">' + icon('trophy', 'w-9 h-9') + '</div>' +
+        '<h1 class="font-display font-black text-4xl sm:text-5xl mb-8">G\'oliblar Podiumi</h1>' +
+        '<div class="flex items-end justify-center gap-4 max-w-xl w-full mb-8">' +
+          (p2 ? '<div class="flex-1 flex flex-col items-center">' + renderBlookSVG(p2.avatar, 'w-14 h-14') + '<div class="font-bold text-sm truncate mt-1 mb-1 max-w-full">' + esc(p2.name) + '</div><div class="w-full bg-slate-300 text-space-950 rounded-t-2xl h-28 flex flex-col justify-center font-display font-black px-2"><span class="text-3xl">2</span><span class="text-[11px] opacity-80">' + meta(p2) + '</span></div></div>' : '') +
+          (p1 ? '<div class="flex-1 flex flex-col items-center"><div class="animate-bob">' + renderBlookSVG(p1.avatar, 'w-16 h-16') + '</div><div class="font-black text-base truncate mt-1 mb-1 max-w-full">' + esc(p1.name) + '</div><div class="w-full bg-amber-400 text-space-950 rounded-t-2xl h-40 flex flex-col justify-center font-display font-black px-2"><span class="text-4xl">1</span><span class="text-xs opacity-90">' + meta(p1) + '</span></div></div>' : '') +
+          (p3 ? '<div class="flex-1 flex flex-col items-center">' + renderBlookSVG(p3.avatar, 'w-14 h-14') + '<div class="font-bold text-sm truncate mt-1 mb-1 max-w-full">' + esc(p3.name) + '</div><div class="w-full bg-orange-400 text-space-950 rounded-t-2xl h-20 flex flex-col justify-center font-display font-black px-2"><span class="text-2xl">3</span><span class="text-[11px] opacity-80">' + meta(p3) + '</span></div></div>' : '') +
+        '</div>' +
+        '<div class="glass rounded-3xl p-4 w-full max-w-xl mb-6 text-left max-h-56 overflow-y-auto space-y-2">' +
+          sorted.map(function (p, i) {
+            return '<div class="flex items-center justify-between p-2.5 rounded-xl bg-white/5">' +
+              '<div class="flex items-center gap-2.5"><span class="font-display font-black text-xs w-6 text-slate-400">#' + (i + 1) + '</span>' + renderBlookSVG(p.avatar, 'w-8 h-8') + '<span class="font-display font-bold text-sm">' + esc(p.name) + '</span></div>' +
+              '<div class="text-xs font-bold text-brand-cyan">' + p.score + ' ball • ' + (p.accuracy != null ? p.accuracy + '%' : '100%') + '</div>' +
+            '</div>';
+          }).join('') +
+        '</div>' +
+        '<div class="flex flex-wrap justify-center gap-3">' +
+          (isHost ? '<button onclick="App.downloadPodiumCSV()" class="btn-3d px-6 py-3 rounded-2xl bg-brand-emerald text-space-950 font-display font-black text-sm border-b-4 border-brand-emeraldDark inline-flex items-center gap-2">' + icon('download', 'w-4 h-4') + '<span>Natijalarni CSV Yuklash</span></button>' : '') +
+          '<button onclick="App.exitArena()" class="btn-3d px-8 py-3 rounded-2xl bg-gradient-to-r from-brand-cyan to-brand-violet text-white font-display font-black text-base border-b-4 border-indigo-950">Bosh sahifaga qaytish</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /* --------------------------------------------------------------------------
+     13. PUBLIC APP CONTROLLER (window.App)
+     -------------------------------------------------------------------------- */
+  var draftSet = null;
+
+  window.App = {
+    toast: toast,
+    copy: copyStr,
+    closeModal: closeModal,
+    nextQ: renderQuestion,
+
+    toggleHeaderMenu: function () {
+      Sound.click();
+      var m = document.getElementById('header-menu');
+      if (m) m.classList.toggle('hidden');
+    },
+    closeHeaderMenu: function () {
+      var m = document.getElementById('header-menu');
+      if (m) m.classList.add('hidden');
+    },
+    syncMenuLabels: function () {
+      var b3d = document.getElementById('menu-3d-btn');
+      var bsnd = document.getElementById('menu-sound-btn');
+      if (b3d) {
+        b3d.innerHTML = '<span class="flex items-center gap-2">' + icon('cube', 'w-4 h-4 text-brand-cyan') + '<span>3D Fon</span></span>' +
+          '<span class="px-2 py-0.5 rounded-lg text-[10px] ' + (bg3DPlaying ? 'bg-brand-cyan/20 text-brand-cyan' : 'bg-white/10 text-slate-400') + '">' + (bg3DPlaying ? 'Yoqilgan' : 'O\'chiq') + '</span>';
+      }
+      if (bsnd) {
+        var on = Sound.isEnabled();
+        bsnd.innerHTML = '<span class="flex items-center gap-2">' + icon(on ? 'volume' : 'volumeOff', 'w-4 h-4 text-brand-emerald') + '<span>Ovoz</span></span>' +
+          '<span class="px-2 py-0.5 rounded-lg text-[10px] ' + (on ? 'bg-emerald-500/20 text-emerald-400' : 'bg-white/10 text-slate-400') + '">' + (on ? 'Yoqilgan' : 'O\'chiq') + '</span>';
+      }
+    },
+    toggle3D: function () {
+      Sound.click();
+      bg3DPlaying = !bg3DPlaying;
+      App.syncMenuLabels();
+      toast(bg3DPlaying ? '3D fon harakati yoqildi' : '3D fon to\'xtatildi', 'info');
+    },
+    toggleSound: function () {
+      var on = Sound.toggle();
+      App.syncMenuLabels();
+      if (on) Sound.click();
+    },
+
+    nav: async function (view) {
+      Sound.click();
+      App.closeHeaderMenu();
+      state.view = view;
+      if (view === 'home') Scene3D.setTheme('classic');
+      renderNav();
+      var root = document.getElementById('view-root');
+      if (view === 'home') renderHome(root);
+      else if (view === 'teacher') await renderTeacher(root);
+      else if (view === 'admin') await renderAdmin(root);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+
+    /* --- STUDENT JOIN FLOW: STEP 1 (PIN -> NICKNAME) -> STEP 2 (IN-LOBBY CHARACTER PICKER) --- */
+    joinByPin: async function (overridePin) {
+      var raw = (overridePin || (document.getElementById('pin-input') ? document.getElementById('pin-input').value : '')).replace(/\D/g, '');
+      if (raw.length !== 6) return toast('6 xonali PIN kodni kiriting!', 'warning');
+      var room = await RealSyncEngine.getRoom(raw);
+      if (!room) return toast('Bunday PIN kodli faol xona topilmadi!', 'danger');
+      if (room.status === 'finished') return toast('Bu o\'yin allaqachon yakunlangan!', 'warning');
+      if (room.status === 'active' && room.settings && !room.settings.allowLateJoin) {
+        return toast('O\'yin allaqachon boshlangan (kechikib qo\'shilish yopiq)!', 'warning');
+      }
+      Sound.correct();
+      openModal(
+        '<div class="glass-strong rounded-3xl p-6 text-center">' +
+          '<div class="inline-block px-3 py-1 rounded-xl bg-brand-cyan/20 text-brand-cyan font-display font-black text-xs mb-2">PIN: ' + raw + '</div>' +
+          '<h3 class="font-display font-black text-2xl mb-1">' + esc(room.setTitle) + '</h3>' +
+          '<p class="text-xs text-slate-400 mb-5">' + esc(room.modeName) + ' • ' + esc(timingSummary(room.settings)) + '</p>' +
+          '<input id="stu-nick" type="text" maxlength="16" value="' + esc(state.lastNick) + '" onkeydown="if(event.key===\'Enter\') App.enterLiveAsStudent(\'' + raw + '\')" placeholder="Ismingizni kiriting..." class="w-full px-4 py-3.5 rounded-2xl bg-space-950/80 border-2 border-white/15 focus:border-brand-cyan focus:outline-none font-display font-bold text-lg text-center text-white mb-5" />' +
+          '<button onclick="App.enterLiveAsStudent(\'' + raw + '\')" class="btn-3d w-full py-3.5 rounded-2xl bg-gradient-to-r from-brand-cyan to-brand-violet text-white font-display font-black text-lg border-b-4 border-indigo-950">Xonaga qo\'shilish</button>' +
+        '</div>', 'max-w-md'
+      );
+      setTimeout(function () { var el = document.getElementById('stu-nick'); if (el) el.focus(); }, 60);
+    },
+
+    enterLiveAsStudent: async function (pin) {
+      var nick = document.getElementById('stu-nick').value.trim();
+      if (!nick) return toast('Ismingizni kiriting!', 'warning');
+      state.lastNick = nick;
+      writeLS(LS.NICK, nick);
+      closeModal();
+
+      var r = await RealSyncEngine.getRoom(pin);
+      if (!r) return toast('Xona topilmadi!', 'danger');
+      var myId = 'stu_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+      var initAvatar = BLOOKS[Math.floor(Math.random() * BLOOKS.length)].id;
+      var me = { id: myId, name: nick, avatar: initAvatar, score: 0, password: CRYPTO_PASSWORDS[0], isBot: false, answered: 0, accuracy: 100 };
+      await RealSyncEngine.upsertPlayer(pin, myId, me);
+
+      // Prepare questions respecting teacher's shuffle settings
+      var qs = JSON.parse(JSON.stringify(r.questions || []));
+      if (r.settings && r.settings.shuffleQuestions) qs = shuffleArr(qs);
+      if (r.settings && r.settings.shuffleAnswers) {
+        qs = qs.map(function (q) {
+          var corrTxt = q.options[q.correct];
+          var opts = shuffleArr(q.options);
+          return { q: q.q, options: opts, correct: opts.indexOf(corrTxt), time: q.time };
+        });
+      }
+
+      clearGameLoops();
+      Scene3D.setTheme(r.mode || 'classic');
+      session = {
+        role: 'student', pin: pin, myId: myId, myName: nick, myAvatar: initAvatar,
+        mode: r.mode, modeName: r.modeName, settings: r.settings || defaultSettings(r.mode),
+        questions: qs, players: r.players || {}, status: '', endTime: r.endTime, startTime: Date.now(),
+        qIdx: 0, streak: 0, answered: 0, correctCount: 0,
+        factory: [null, null, null, null, null, null], boostUntil: 0, fCount: 0
+      };
+      session.players[myId] = me;
+      showArena();
+
+      unsubRoom = RealSyncEngine.subscribeRoom(pin, function (data) {
+        if (!session) return;
+        session.players = data.players || {};
+        session.endTime = data.endTime;
+        var prev = session.status;
+        session.status = data.status;
+
+        if (data.status === 'lobby') {
+          session.room = data;
+          renderStudentLobby(data);
+        } else if (data.status === 'countdown' && prev !== 'countdown') {
+          showCountdownScreen(function () {});
+        } else if (data.status === 'active' && prev !== 'active') {
+          if (session.mode === 'crypto') renderCryptoPasswordPick();
+          else startStudentGameplay();
+        } else if (data.status === 'finished') {
+          clearGameLoops();
+          renderPodium(Object.values(session.players), false);
+        } else if (data.status === 'active') {
+          updateStudentHUD();
+        }
+      });
+    },
+
+    setLobbyCat: function (cat) {
+      Sound.click();
+      state.lobbyCat = cat;
+      if (session && session.status === 'lobby' && session.room) renderStudentLobby(session.room);
+    },
+
+    selectLobbyCharacter: async function (blookId) {
+      if (!session || session.status !== 'lobby') return;
+      Sound.click();
+      session.myAvatar = blookId;
+      var me = session.players[session.myId];
+      if (me) {
+        me.avatar = blookId;
+        await RealSyncEngine.upsertPlayer(session.pin, session.myId, me);
+      }
+    },
+
+    /* --- TEACHER AUTH & DASHBOARD --- */
+    setAuthTab: function (tab) { state.authTab = tab; renderTeacher(document.getElementById('view-root')); },
+    setTeacherTab: function (tab) { Sound.click(); state.teacherTab = tab; renderTeacher(document.getElementById('view-root')); },
+    submitTeacherAuth: async function (ev) {
+      ev.preventDefault();
+      var email = document.getElementById('t-email').value.trim();
+      var pass = document.getElementById('t-pass').value;
+      var res = state.authTab === 'register'
+        ? await RealSyncEngine.registerTeacher(document.getElementById('t-name').value.trim(), email, pass)
+        : await RealSyncEngine.loginTeacher(email, pass);
+      if (res.ok) {
+        state.teacher = res.teacher;
+        Sound.correct();
+        toast('Xush kelibsiz, ' + res.teacher.name + '!', 'success');
+        renderTeacher(document.getElementById('view-root'));
+      } else { Sound.wrong(); toast(res.error, 'danger'); }
+    },
+    demoTeacherLogin: async function () {
+      var res = await RealSyncEngine.loginTeacher('ustoz@blook.uz', '123456');
+      if (res.ok) {
+        state.teacher = res.teacher;
+        Sound.correct();
+        toast('Demo o\'qituvchi sifatida kirdingiz!', 'success');
+        renderTeacher(document.getElementById('view-root'));
+      }
+    },
+    teacherLogout: function () {
+      RealSyncEngine.logout(); state.teacher = null; state.teacherSets = [];
+      toast('Hisobdan chiqdingiz', 'info'); renderTeacher(document.getElementById('view-root'));
+    },
+
+    /* --- COMPREHENSIVE TEST BUILDER (QUESTIONS + DEFAULT GAME SETTINGS & RULES) --- */
+    openSetEditor: function (id) {
+      Sound.click();
+      if (id) {
+        draftSet = JSON.parse(JSON.stringify(findSetById(id)));
+        if (!draftSet.settings) draftSet.settings = defaultSettings('classic');
+      } else {
+        draftSet = {
+          id: 'tset_' + Date.now(), teacherId: state.teacher.id,
+          title: '', category: 'Umumiy', description: '', icon: 'book', grad: 'from-cyan-500 to-indigo-600',
+          settings: defaultSettings('classic'),
+          questions: [{ q: '', options: ['', '', '', ''], correct: 0, time: 20 }]
+        };
+      }
+      App.renderSetEditor();
+    },
+    renderSetEditor: function () {
+      var cfg = draftSet.settings;
+      openModal(
+        '<div class="glass-strong rounded-3xl p-6 max-h-[88vh] overflow-y-auto">' +
+          '<div class="flex justify-between items-center mb-4">' +
+            '<h3 class="font-display font-black text-xl">Test Tuzish va Sozlash</h3>' +
+            '<button onclick="App.closeModal()" class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">' + icon('x', 'w-4 h-4') + '</button>' +
+          '</div>' +
+
+          '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">' +
+            '<input type="text" value="' + esc(draftSet.title) + '" oninput="App.draftField(\'title\', this.value)" placeholder="Test nomi" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-space-950/80 border border-white/15 text-sm font-bold text-white" />' +
+            '<input type="text" value="' + esc(draftSet.category) + '" oninput="App.draftField(\'category\', this.value)" placeholder="Fan / Bo\'lim" class="px-3.5 py-2.5 rounded-xl bg-space-950/80 border border-white/15 text-sm font-bold text-white" />' +
+          '</div>' +
+          '<input type="text" value="' + esc(draftSet.description || '') + '" oninput="App.draftField(\'description\', this.value)" placeholder="Qisqacha tavsif (ixtiyoriy)" class="w-full px-3.5 py-2 rounded-xl bg-space-950/80 border border-white/15 text-xs font-bold text-slate-200 mb-4" />' +
+
+          '<!-- Teacher Default Game Rules Box -->' +
+          '<div class="p-4 rounded-2xl bg-white/5 border border-white/10 mb-5 space-y-3">' +
+            '<div class="text-xs font-black uppercase text-brand-cyan flex items-center gap-1.5">' + icon('settings', 'w-4 h-4') + '<span>O\'yin Rejimi, Vaqt va Qoidalar</span></div>' +
+            '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' +
+              ['classic', 'gold', 'crypto', 'factory'].map(function (m) {
+                return '<button onclick="App.draftSetCfg(\'mode\',\'' + m + '\', true)" class="py-2 px-2 rounded-xl text-xs font-display font-bold border ' + (cfg.mode === m ? 'bg-brand-cyan text-space-950 border-brand-cyan' : 'bg-space-950/70 border-white/10 text-slate-300') + '">' + MODE_NAMES[m] + '</button>';
+              }).join('') +
+            '</div>' +
+            '<div class="grid grid-cols-3 gap-2">' +
+              [{ id: 'total', n: 'Umumiy vaqt' }, { id: 'per_question', n: 'Har savolga vaqt' }, { id: 'speed_race', n: 'Tezkor poyga' }].map(function (tm) {
+                return '<button onclick="App.draftSetCfg(\'timingMode\',\'' + tm.id + '\', true)" class="py-2 px-2 rounded-xl text-xs font-display font-bold border ' + (cfg.timingMode === tm.id ? 'bg-brand-violet text-white border-brand-violet' : 'bg-space-950/70 border-white/10 text-slate-300') + '">' + tm.n + '</button>';
+              }).join('') +
+            '</div>' +
+            (cfg.timingMode === 'total' ?
+              '<div class="flex items-center justify-between text-xs font-bold"><span>Umumiy o\'yin vaqti (1–60 daqiqa):</span><input type="number" min="1" max="60" value="' + cfg.totalMinutes + '" oninput="App.draftSetCfg(\'totalMinutes\', Math.max(1,Math.min(60,parseInt(this.value,10)||3)))" class="w-20 px-2 py-1 rounded-lg bg-space-950 border border-white/15 text-center text-white" /></div>' : '') +
+            (cfg.timingMode === 'per_question' ?
+              '<div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">' +
+                '<label class="flex items-center gap-2"><input type="checkbox" ' + (cfg.useOwnQTime ? 'checked' : '') + ' onchange="App.draftSetCfg(\'useOwnQTime\', this.checked, true)" class="accent-brand-cyan" /><span>Har bir savolning o\'z vaqtidan foydalanish</span></label>' +
+                (!cfg.useOwnQTime ? '<div class="flex items-center gap-1.5"><span>Barchasiga (s):</span><input type="number" min="5" max="180" value="' + cfg.uniformQSec + '" oninput="App.draftSetCfg(\'uniformQSec\', Math.max(5,Math.min(180,parseInt(this.value,10)||20)))" class="w-16 px-2 py-1 rounded-lg bg-space-950 border border-white/15 text-center text-white" /></div>' : '') +
+              '</div>' : '') +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-white/10 text-xs font-bold text-slate-300">' +
+              '<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" ' + (cfg.shuffleQuestions ? 'checked' : '') + ' onchange="App.draftSetCfg(\'shuffleQuestions\', this.checked)" class="accent-brand-cyan" /><span>Savollarni aralashtirish</span></label>' +
+              '<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" ' + (cfg.shuffleAnswers ? 'checked' : '') + ' onchange="App.draftSetCfg(\'shuffleAnswers\', this.checked)" class="accent-brand-cyan" /><span>Javoblarni aralashtirish</span></label>' +
+              '<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" ' + (cfg.allowLateJoin ? 'checked' : '') + ' onchange="App.draftSetCfg(\'allowLateJoin\', this.checked)" class="accent-brand-cyan" /><span>Kechikib qo\'shilishga ruxsat</span></label>' +
+              '<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" ' + (cfg.showFeedback ? 'checked' : '') + ' onchange="App.draftSetCfg(\'showFeedback\', this.checked)" class="accent-brand-cyan" /><span>To\'g\'ri javobni ko\'rsatish</span></label>' +
+            '</div>' +
+          '</div>' +
+
+          '<!-- Questions List -->' +
+          '<div class="space-y-3 mb-5">' +
+            draftSet.questions.map(function (q, qi) {
+              return '<div class="p-4 rounded-2xl bg-white/5 border border-white/10">' +
+                '<div class="flex flex-wrap justify-between items-center gap-2 mb-2">' +
+                  '<div class="flex items-center gap-1.5">' +
+                    '<span class="text-xs font-black text-brand-cyan">Savol #' + (qi + 1) + '</span>' +
+                    (qi > 0 ? '<button onclick="App.draftMoveQ(' + qi + ',-1)" class="p-1 rounded bg-white/10 hover:bg-white/20">' + icon('arrowUp', 'w-3 h-3') + '</button>' : '') +
+                    (qi < draftSet.questions.length - 1 ? '<button onclick="App.draftMoveQ(' + qi + ',1)" class="p-1 rounded bg-white/10 hover:bg-white/20">' + icon('arrowDown', 'w-3 h-3') + '</button>' : '') +
+                  '</div>' +
+                  '<div class="flex items-center gap-2">' +
+                    '<label class="text-[11px] font-bold text-slate-400 flex items-center gap-1.5"><span>Vaqt (s):</span>' +
+                      '<input type="number" min="5" max="180" value="' + (q.time || 20) + '" oninput="App.draftQTime(' + qi + ', this.value)" class="w-16 px-2 py-1 rounded-lg bg-space-950 border border-white/15 text-white text-xs font-bold text-center" />' +
+                    '</label>' +
+                    (draftSet.questions.length > 1 ? '<button onclick="App.draftRemoveQ(' + qi + ')" class="text-rose-400 text-xs font-bold">O\'chirish</button>' : '') +
+                  '</div>' +
+                '</div>' +
+                '<input type="text" value="' + esc(q.q) + '" oninput="App.draftQText(' + qi + ', this.value)" placeholder="Savol matni..." class="w-full px-3 py-2 rounded-xl bg-space-950/80 text-sm font-bold text-white mb-2" />' +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+                  q.options.map(function (o, oi) {
+                    return '<div class="flex items-center gap-2">' +
+                      '<input type="radio" name="dq-' + qi + '" ' + (q.correct === oi ? 'checked' : '') + ' onchange="App.draftQCorrect(' + qi + ',' + oi + ')" class="accent-emerald-500" />' +
+                      '<input type="text" value="' + esc(o) + '" oninput="App.draftQOpt(' + qi + ',' + oi + ', this.value)" placeholder="Variant ' + ['A','B','C','D'][oi] + '" class="flex-1 px-2.5 py-1.5 rounded-lg bg-space-950/80 text-xs font-bold text-white" />' +
+                    '</div>';
+                  }).join('') +
+                '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+          '<div class="flex justify-between">' +
+            '<button onclick="App.draftAddQ()" class="btn-3d px-4 py-2 rounded-xl bg-white/10 font-display font-bold text-xs flex items-center gap-1">' + icon('plus', 'w-3.5 h-3.5') + '<span>Savol qo\'shish</span></button>' +
+            '<button onclick="App.saveDraftSet()" class="btn-3d px-6 py-2.5 rounded-xl bg-brand-cyan text-space-950 font-display font-black text-sm border-b-4 border-brand-cyanDark">Testni Saqlash</button>' +
+          '</div>' +
+        '</div>', 'max-w-2xl'
+      );
+    },
+    draftField: function (k, v) { draftSet[k] = v; },
+    draftSetCfg: function (k, v, rerender) {
+      draftSet.settings[k] = v;
+      if (k === 'mode') Scene3D.setTheme(v);
+      if (rerender) App.renderSetEditor();
+    },
+    draftQText: function (qi, v) { draftSet.questions[qi].q = v; },
+    draftQOpt: function (qi, oi, v) { draftSet.questions[qi].options[oi] = v; },
+    draftQCorrect: function (qi, oi) { draftSet.questions[qi].correct = oi; },
+    draftQTime: function (qi, v) { draftSet.questions[qi].time = Math.max(5, Math.min(180, parseInt(v, 10) || 20)); },
+    draftAddQ: function () {
+      draftSet.questions.push({ q: '', options: ['', '', '', ''], correct: 0, time: 20 });
+      App.renderSetEditor();
+    },
+    draftRemoveQ: function (qi) {
+      if (draftSet.questions.length > 1) {
+        draftSet.questions.splice(qi, 1);
+        App.renderSetEditor();
+      }
+    },
+    draftMoveQ: function (qi, dir) {
+      var ni = qi + dir;
+      if (ni < 0 || ni >= draftSet.questions.length) return;
+      var tmp = draftSet.questions[qi];
+      draftSet.questions[qi] = draftSet.questions[ni];
+      draftSet.questions[ni] = tmp;
+      App.renderSetEditor();
+    },
+    saveDraftSet: async function () {
+      if (!draftSet.title.trim()) return toast('Test nomini kiriting!', 'warning');
+      for (var i = 0; i < draftSet.questions.length; i++) {
+        var q = draftSet.questions[i];
+        if (!q.q.trim() || q.options.some(function (o) { return !o.trim(); })) return toast('Barcha savol va 4 ta variantni to\'ldiring!', 'warning');
+      }
+      await RealSyncEngine.saveSet(draftSet);
+      closeModal(); Sound.correct(); toast('Test saqlandi!', 'success');
+      renderTeacher(document.getElementById('view-root'));
+    },
+    duplicateSet: async function (id) {
+      var orig = findSetById(id); if (!orig) return;
+      var copy = JSON.parse(JSON.stringify(orig));
+      copy.id = 'tset_' + Date.now(); copy.teacherId = state.teacher.id; copy.isBuiltIn = false; copy.title = orig.title + ' (Nusxa)';
+      await RealSyncEngine.saveSet(copy);
+      Sound.correct(); toast('Test nusxalandi!', 'success'); renderTeacher(document.getElementById('view-root'));
+    },
+    deleteTeacherSet: async function (id) {
+      await RealSyncEngine.deleteSet(id); toast('Test o\'chirildi', 'info'); renderTeacher(document.getElementById('view-root'));
+    },
+    exportSetJSON: function (id) {
+      var s = findSetById(id); if (!s) return;
+      downloadFile(s.id + '.json', JSON.stringify(s, null, 2), 'application/json'); toast('JSON yuklab olindi!', 'success');
+    },
+    openImportModal: function () {
+      openModal(
+        '<div class="glass-strong rounded-3xl p-6">' +
+          '<h3 class="font-display font-black text-xl mb-2">JSON Test Import</h3>' +
+          '<textarea id="imp-json" rows="5" placeholder=\'{"title":"...", "questions":[...]}\' class="w-full p-3 rounded-xl bg-space-950 text-cyan-300 font-mono text-xs mb-4"></textarea>' +
+          '<div class="flex justify-end gap-2">' +
+            '<button onclick="App.closeModal()" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold">Bekor</button>' +
+            '<button onclick="App.doImportJSON()" class="btn-3d px-5 py-2 rounded-xl bg-brand-cyan text-space-950 font-display font-black text-xs">Import</button>' +
+          '</div>' +
+        '</div>'
+      );
+    },
+    doImportJSON: async function () {
+      try {
+        var obj = JSON.parse(document.getElementById('imp-json').value);
+        if (!obj.title || !Array.isArray(obj.questions)) throw new Error();
+        obj.id = 'tset_' + Date.now(); obj.teacherId = state.teacher.id; obj.isBuiltIn = false;
+        if (!obj.settings) obj.settings = defaultSettings('classic');
+        await RealSyncEngine.saveSet(obj);
+        closeModal(); toast('Test import qilindi!', 'success'); renderTeacher(document.getElementById('view-root'));
+      } catch (e) { toast('JSON formati noto\'g\'ri!', 'danger'); }
+    },
+
+    /* --- HOST LAUNCH SETUP (USES TEST'S DEFAULT SETTINGS, ADJUSTABLE BEFORE HOSTING) --- */
+    openHostSetup: function (setId) {
+      Sound.click();
+      var s = findSetById(setId); if (!s) return;
+      hostSetup = { setId: setId, settings: JSON.parse(JSON.stringify(s.settings || defaultSettings('classic'))) };
+      Scene3D.setTheme(hostSetup.settings.mode);
+      App.renderHostSetup();
+    },
+    renderHostSetup: function () {
+      var s = findSetById(hostSetup.setId);
+      var cfg = hostSetup.settings;
+      openModal(
+        '<div class="glass-strong rounded-3xl p-6 max-h-[90vh] overflow-y-auto">' +
+          '<div class="flex justify-between items-center mb-4">' +
+            '<h3 class="font-display font-black text-xl">' + esc(s.title) + '</h3>' +
+            '<button onclick="App.closeModal()" class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">' + icon('x', 'w-4 h-4') + '</button>' +
+          '</div>' +
+          '<div class="text-xs font-bold text-slate-400 uppercase mb-2">O\'yin Rejimi</div>' +
+          '<div class="grid grid-cols-2 gap-2.5 mb-4">' +
+            ['classic', 'gold', 'crypto', 'factory'].map(function (m) {
+              return '<button onclick="App.setHostCfg(\'mode\',\'' + m + '\', true)" class="p-3 rounded-2xl border-2 text-left font-display font-black text-sm ' + (cfg.mode === m ? 'border-brand-cyan bg-brand-cyan/15 text-white' : 'border-white/10 bg-white/5 text-slate-300') + '">' + MODE_NAMES[m] + '</button>';
+            }).join('') +
+          '</div>' +
+          '<div class="text-xs font-bold text-slate-400 uppercase mb-2">Vaqt Rejimi</div>' +
+          '<div class="grid grid-cols-3 gap-2 mb-3">' +
+            [{ id: 'total', n: 'Umumiy vaqt' }, { id: 'per_question', n: 'Har savolga' }, { id: 'speed_race', n: 'Tezkor poyga' }].map(function (tm) {
+              return '<button onclick="App.setHostCfg(\'timingMode\',\'' + tm.id + '\', true)" class="py-2.5 rounded-xl border-2 font-display font-bold text-xs ' + (cfg.timingMode === tm.id ? 'border-brand-violet bg-brand-violet/20 text-white' : 'border-white/10 bg-white/5 text-slate-300') + '">' + tm.n + '</button>';
+            }).join('') +
+          '</div>' +
+          (cfg.timingMode === 'total' ?
+            '<div class="p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between mb-4 text-xs font-bold"><span>Davomiyligi (1–60 daqiqa):</span><input type="number" min="1" max="60" value="' + cfg.totalMinutes + '" oninput="App.setHostCfg(\'totalMinutes\', Math.max(1,Math.min(60,parseInt(this.value,10)||3)))" class="w-20 px-2 py-1.5 rounded-xl bg-space-950 border border-brand-cyan/40 text-center text-white" /></div>' : '') +
+          (cfg.timingMode === 'per_question' ?
+            '<div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2 mb-4 text-xs font-bold">' +
+              '<label class="flex items-center gap-2"><input type="checkbox" ' + (cfg.useOwnQTime ? 'checked' : '') + ' onchange="App.setHostCfg(\'useOwnQTime\', this.checked, true)" class="accent-brand-cyan" /><span>Har savolning o\'z vaqti</span></label>' +
+              (!cfg.useOwnQTime ? '<div class="flex items-center justify-between"><span>Barchasiga (5–180s):</span><input type="number" min="5" max="180" value="' + cfg.uniformQSec + '" oninput="App.setHostCfg(\'uniformQSec\', Math.max(5,Math.min(180,parseInt(this.value,10)||20)))" class="w-20 px-2 py-1 rounded-xl bg-space-950 border border-brand-cyan/40 text-center text-white" /></div>' : '') +
+            '</div>' : '') +
+          '<button onclick="App.launchHostRoom()" class="btn-3d w-full py-3.5 rounded-2xl bg-gradient-to-r from-brand-cyan to-brand-violet text-white font-display font-black border-b-4 border-indigo-950 flex items-center justify-center gap-2">' +
+            icon('radio', 'w-4 h-4') + '<span>Jonli Xonani Ochish</span>' +
+          '</button>' +
+        '</div>', 'max-w-lg'
+      );
+    },
+    setHostCfg: function (k, v, rerender) {
+      hostSetup.settings[k] = v;
+      if (k === 'mode') Scene3D.setTheme(v);
+      if (rerender) { Sound.click(); App.renderHostSetup(); }
+    },
+
+    launchHostRoom: async function () {
+      closeModal();
+      clearGameLoops();
+      var s = findSetById(hostSetup.setId);
+      var cfg = hostSetup.settings;
+      var pin = String(Math.floor(100000 + Math.random() * 900000));
+      var room = {
+        pin: pin, teacherId: state.teacher.id, setTitle: s.title, category: s.category, questions: s.questions,
+        mode: cfg.mode, modeName: MODE_NAMES[cfg.mode] || 'Kahoot Klassik',
+        settings: cfg, status: 'lobby', startTime: 0, endTime: 0, players: {}, feed: []
+      };
+      await RealSyncEngine.createRoom(room);
+      session = { role: 'host', pin: pin, room: room, modeName: room.modeName };
+      showArena();
+
+      unsubRoom = RealSyncEngine.subscribeRoom(pin, function (r) {
+        if (!session) return;
+        session.room = r;
+        if (r.status === 'lobby') renderHostLobby();
+        else if (r.status === 'active') renderHostLive();
+        else if (r.status === 'finished') renderPodium(Object.values(r.players || {}), true);
+      });
+    },
+
+    openBigQR: function (url, pin) {
+      openModal(
+        '<div class="bg-white text-space-950 rounded-3xl p-8 text-center">' +
+          '<div class="font-display font-black text-4xl tracking-widest text-indigo-600 mb-4">PIN: ' + pin + '</div>' +
+          '<div id="big-qr" class="flex justify-center mb-5"></div>' +
+          '<button onclick="App.closeModal()" class="btn-3d px-8 py-3 rounded-2xl bg-space-950 text-white font-display font-black">Yopish</button>' +
+        '</div>', 'max-w-md'
+      );
+      setTimeout(function () { renderQRInto('big-qr', url, 250); }, 40);
+    },
+    hostAddBots: async function () {
+      var r = session.room;
+      var players = Object.assign({}, r.players || {});
+      var added = 0;
+      for (var i = 0; i < BOT_NAMES.length && added < 3; i++) {
+        var id = 'bot_' + i;
+        if (!players[id]) {
+          players[id] = { id: id, name: BOT_NAMES[i], avatar: BLOOKS[(i * 3) % BLOOKS.length].id, score: 0, password: CRYPTO_PASSWORDS[i % CRYPTO_PASSWORDS.length], isBot: true, answered: 0, accuracy: 85 };
+          added++;
+        }
+      }
+      await RealSyncEngine.patchRoom(r.pin, { players: players });
+      Sound.click();
+    },
+    hostKick: async function (pid) { await RealSyncEngine.removePlayer(session.pin, pid); },
+
+    hostStartCountdown: async function () {
+      var r = session.room;
+      await RealSyncEngine.patchRoom(r.pin, { status: 'countdown' });
+      showCountdownScreen(async function () {
+        var now = Date.now();
+        var endTime = r.settings.timingMode === 'total' ? now + r.settings.totalMinutes * 60000 : 0;
+        await RealSyncEngine.patchRoom(r.pin, { status: 'active', startTime: now, endTime: endTime });
+
+        var tInt = setInterval(function () {
+          if (!session || session.room.status !== 'active') return clearInterval(tInt);
+          var el = document.getElementById('host-timer');
+          if (session.room.settings.timingMode === 'total') {
+            var left = Math.max(0, Math.ceil((session.room.endTime - Date.now()) / 1000));
+            if (el) el.textContent = fmtSec(left);
+            if (left <= 0) { clearInterval(tInt); App.hostEndGame(); }
+          } else {
+            if (el) el.textContent = fmtStopwatch(Date.now() - session.room.startTime);
+          }
+        }, 500);
+        timers.push(tInt);
+
+        var bInt = setInterval(async function () {
+          if (!session || session.room.status !== 'active') return clearInterval(bInt);
+          var players = Object.assign({}, session.room.players || {});
+          var bots = Object.values(players).filter(function (p) { return p.isBot; });
+          if (!bots.length) return;
+          var b = bots[Math.floor(Math.random() * bots.length)];
+          b.score += [40, 80, 120][Math.floor(Math.random() * 3)];
+          b.answered = Math.min(session.room.questions.length, (b.answered || 0) + 1);
+          await RealSyncEngine.upsertPlayer(session.pin, b.id, b);
+        }, 3200);
+        timers.push(bInt);
+      });
+    },
+
+    hostEndGame: async function () {
+      var r = session.room;
+      var sorted = Object.values(r.players || {}).sort(function (a, b) { return b.score - a.score; });
+      if (state.teacher) {
+        RealSyncEngine.saveHistory({ teacherId: state.teacher.id, setTitle: r.setTitle, modeName: r.modeName, date: Date.now(), results: sorted });
+      }
+      await RealSyncEngine.patchRoom(session.pin, { status: 'finished' });
+    },
+
+    downloadPodiumCSV: function () { App._exportCSV(window._lastPodiumResults || [], 'blookuz_natijalar.csv'); },
+    downloadHistoryCSV: function (idx) {
+      var h = RealSyncEngine.getHistory(state.teacher.id)[idx];
+      if (h) App._exportCSV(h.results || [], 'blookuz_tarix_' + idx + '.csv');
+    },
+    _exportCSV: function (list, fname) {
+      var rows = [['Orin', 'Oquvchi', 'Ball', 'Aniqlik']];
+      list.forEach(function (p, i) { rows.push([i + 1, p.name, p.score, (p.accuracy != null ? p.accuracy + '%' : '100%')]); });
+      var csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+      downloadFile(fname, '\uFEFF' + csv, 'text/csv;charset=utf-8');
+      toast('CSV yuklab olindi!', 'success');
+    },
+
+    exitArena: function () {
+      clearGameLoops();
+      session = null;
+      Scene3D.setTheme('classic');
+      var a = document.getElementById('arena-root');
+      a.classList.add('hidden'); a.classList.remove('flex');
+    },
+
+    /* --- IN-GAME MECHANICS (4 MODES) --- */
+    pickCryptoPass: async function (pw) {
+      Sound.click();
+      if (session.players[session.myId]) {
+        session.players[session.myId].password = pw;
+        await RealSyncEngine.upsertPlayer(session.pin, session.myId, session.players[session.myId]);
+      }
+      startStudentGameplay();
+    },
+
+    answerQ: function (idx) {
+      if (!session || !session.awaitingAnswer) return;
+      session.awaitingAnswer = false;
+      if (qTimer) { clearInterval(qTimer); qTimer = null; }
+
+      var q = session.questions[session.qIdx % session.questions.length];
+      session.qIdx++;
+      session.answered++;
+
+      for (var i = 0; i < 4; i++) {
+        var btn = document.getElementById('ans-btn-' + i);
+        if (!btn) continue;
+        btn.disabled = true;
+        if (i === q.correct && session.settings.showFeedback) btn.className += ' ring-4 ring-emerald-300 brightness-110';
+        else if (i === idx) btn.className += ' opacity-70 animate-shake-wrong ring-4 ring-rose-300';
+        else btn.className += ' opacity-35';
+      }
+
+      if (idx === q.correct) {
+        session.correctCount++;
+        session.streak++;
+        Sound.correct();
+        Confetti.fire(28);
+        if (session.streak >= 3) RealSyncEngine.pushActivity(session.pin, session.myName + ' ketma-ket ' + session.streak + ' ta to\'g\'ri javob berdi!');
+
+        if (session.mode === 'classic') {
+          var elapsedSec = (Date.now() - session.qStartTime) / 1000;
+          var pts = Math.max(250, Math.round(1000 - elapsedSec * 35)) + (session.streak >= 3 ? 200 : 0);
+          addStudentScore(session.myId, pts);
+          showInlineFeedback(true, 'To\'g\'ri! +' + pts + ' ball', '+' + pts);
+        } else if (session.mode === 'gold') {
+          setTimeout(function () {
+            if (!session) return;
+            document.getElementById('p-stage').innerHTML =
+              '<div class="text-center animate-pop"><h3 class="font-display font-black text-3xl text-amber-400 mb-6">Sandiqni Tanlang!</h3><div class="grid grid-cols-3 gap-4 max-w-xl mx-auto">' +
+                [0, 1, 2].map(function () { return '<button onclick="App.openChest()" class="btn-3d bg-gradient-to-b from-amber-400 to-amber-600 text-space-950 rounded-3xl p-7 sm:p-9 border-b-[8px] border-amber-800 flex items-center justify-center">' + icon('chest', 'w-14 h-14') + '</button>'; }).join('') +
+              '</div></div>';
+          }, 380);
+        } else if (session.mode === 'crypto') {
+          setTimeout(function () {
+            if (!session) return;
+            document.getElementById('p-stage').innerHTML =
+              '<div class="text-center animate-pop"><h3 class="font-display font-black text-3xl text-brand-cyan mb-6">Kripto Terminalini Tanlang</h3><div class="grid grid-cols-3 gap-4 max-w-xl mx-auto">' +
+                [0, 1, 2].map(function () { return '<button onclick="App.openCryptoNode()" class="btn-3d bg-space-900 border-2 border-brand-cyan text-brand-cyan rounded-3xl p-7 sm:p-9 border-b-[8px] flex items-center justify-center">' + icon('terminal', 'w-14 h-14') + '</button>'; }).join('') +
+              '</div></div>';
+          }, 380);
+        } else if (session.mode === 'factory') {
+          addStudentScore(session.myId, 25);
+          session.fCount++;
+          if (session.fCount >= 2) {
+            session.fCount = 0;
+            window._fPicks = [0, 1, 2].map(function () {
+              return { blook: BLOOKS[Math.floor(Math.random() * BLOOKS.length)], rate: [6, 10, 15, 22][Math.floor(Math.random() * 4)], level: 1 };
+            });
+            setTimeout(function () {
+              if (!session) return;
+              document.getElementById('p-stage').innerHTML =
+                '<div class="text-center animate-pop"><h3 class="font-display font-black text-3xl text-emerald-400 mb-6">Blook Ishchi Tanlang!</h3><div class="grid grid-cols-1 sm:grid-cols-3 gap-4">' +
+                  window._fPicks.map(function (w, wi) {
+                    return '<button onclick="App.hireWorker(' + wi + ')" class="btn-3d glass-strong rounded-3xl p-5 border-2 border-emerald-400/50 flex flex-col items-center">' + renderBlookSVG(w.blook, 'w-16 h-16') + '<div class="font-display font-black mt-2">' + w.blook.name + '</div><div class="text-sm font-black text-emerald-400 mt-1">+$' + w.rate + '/s</div></button>';
+                  }).join('') +
+                '</div></div>';
+            }, 380);
+          } else {
+            showInlineFeedback(true, 'To\'g\'ri! +$25 (Yana 1 to\'g\'ri javob = Yangi Blook!)', '+$25');
+          }
+        }
+      } else {
+        session.streak = 0;
+        Sound.wrong();
+        addStudentScore(session.myId, 0);
+        var card = document.getElementById('q-card');
+        if (card) card.classList.add('animate-shake-wrong');
+        var msg = (idx === -1 ? 'Vaqt tugadi!' : 'Noto\'g\'ri javob!') + (session.settings.showFeedback ? ' To\'g\'ri javob: ' + q.options[q.correct] : '');
+        showInlineFeedback(false, msg);
+      }
+    },
+
+    openChest: function () {
+      Sound.chest();
+      var me = session.players[session.myId];
+      var others = Object.values(session.players).filter(function (p) { return p.id !== session.myId; });
+      var r = Math.random();
+      if (r < 0.36) {
+        var amt = [50, 100, 200, 350][Math.floor(Math.random() * 4)];
+        addStudentScore(session.myId, amt);
+        showFullFeedback(true, '+' + amt + ' Oltin topdingiz!');
+      } else if (r < 0.54) {
+        addStudentScore(session.myId, Math.max(50, me.score));
+        RealSyncEngine.pushActivity(session.pin, me.name + ' 2x oltin sandig\'ini ochdi!');
+        showFullFeedback(true, 'Oltiningiz 2 BAROBAR bo\'ldi!');
+      } else if (r < 0.64) {
+        addStudentScore(session.myId, Math.max(100, me.score * 2));
+        RealSyncEngine.pushActivity(session.pin, me.name + ' 3x oltin sandig\'ini ochdi!');
+        showFullFeedback(true, 'Oltiningiz 3 BAROBAR bo\'ldi!');
+      } else if (r < 0.82 && others.length) {
+        var target = others.sort(function (a, b) { return b.score - a.score; })[0];
+        var stolen = Math.max(25, Math.round(target.score * 0.25));
+        addStudentScore(target.id, -stolen);
+        addStudentScore(session.myId, stolen);
+        RealSyncEngine.pushActivity(session.pin, me.name + ' ' + target.name + 'dan ' + stolen + ' oltin oldi!');
+        showFullFeedback(true, target.name + 'dan ' + stolen + ' oltin o\'g\'irladingiz!');
+      } else if (r < 0.91 && others.length) {
+        var t2 = others[Math.floor(Math.random() * others.length)];
+        var diff = t2.score - me.score;
+        addStudentScore(session.myId, diff);
+        addStudentScore(t2.id, -diff);
+        showFullFeedback(true, t2.name + ' bilan oltinlarni almashtirdingiz!');
+      } else {
+        showFullFeedback(false, 'Bo\'sh sandiq! Keyingi safar omad kuladi.');
+      }
+    },
+
+    openCryptoNode: function () {
+      var others = Object.values(session.players).filter(function (p) { return p.id !== session.myId && p.score > 0; });
+      var r = Math.random();
+      if (r < 0.45 && others.length) {
+        var target = others.sort(function (a, b) { return b.score - a.score; })[0];
+        var realPw = target.password || CRYPTO_PASSWORDS[0];
+        var fakes = shuffleArr(CRYPTO_PASSWORDS.filter(function (x) { return x !== realPw; })).slice(0, 2);
+        var choices = shuffleArr([realPw].concat(fakes));
+        document.getElementById('p-stage').innerHTML =
+          '<div class="glass-strong rounded-3xl p-6 text-center border-2 border-rose-500 animate-pop">' +
+            '<h3 class="font-display font-black text-2xl text-rose-400 mb-1">XAK HUJUMI: ' + esc(target.name) + '</h3>' +
+            '<p class="text-xs text-slate-300 mb-5">To\'g\'ri parolni toping va 30% kriptosini oling!</p>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' +
+              choices.map(function (pw) {
+                return '<button onclick="App.tryHack(\'' + target.id + '\',\'' + pw + '\',\'' + realPw + '\')" class="btn-3d py-3.5 rounded-2xl bg-space-950 border-2 border-brand-cyan font-mono font-black text-brand-cyan">' + pw + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>';
+      } else if (r < 0.8) {
+        Sound.chest();
+        var amt = [40, 80, 120, 200][Math.floor(Math.random() * 4)];
+        addStudentScore(session.myId, amt);
+        showFullFeedback(true, '+' + amt + ' Kripto qazib oldingiz!');
+      } else {
+        Sound.chest();
+        addStudentScore(session.myId, Math.max(60, session.players[session.myId].score));
+        showFullFeedback(true, 'Kriptoingiz 2 BAROBAR oshdi!');
+      }
+    },
+
+    tryHack: function (tid, chosen, real) {
+      var t = session.players[tid];
+      if (chosen === real) {
+        Sound.chest();
+        var stolen = Math.max(30, Math.round((t ? t.score : 100) * 0.3));
+        addStudentScore(tid, -stolen);
+        addStudentScore(session.myId, stolen);
+        RealSyncEngine.pushActivity(session.pin, session.myName + ' ' + (t ? t.name : 'raqib') + 'ni muvaffaqiyatli xak qildi!');
+        showFullFeedback(true, 'Xak muvaffaqiyatli! +' + stolen + ' kripto!');
+      } else {
+        Sound.wrong();
+        showFullFeedback(false, 'Parol noto\'g\'ri! Xak amalga oshmadi.');
+      }
+    },
+
+    hireWorker: function (idx) {
+      var w = window._fPicks[idx];
+      var empty = session.factory.findIndex(function (x) { return !x; });
+      if (empty >= 0) session.factory[empty] = w;
+      else session.factory[Math.floor(Math.random() * 6)] = w;
+      Sound.chest();
+      showFullFeedback(true, w.blook.name + ' zavodga ishga olindi!');
+    },
+    upgradeWorker: function (idx) {
+      var sl = session.factory[idx];
+      if (!sl || sl.level >= 5) return toast('Maksimal daraja (Lv5)!', 'info');
+      if ((session.players[session.myId] ? session.players[session.myId].score : 0) < 40) return toast('$40 kerak!', 'warning');
+      addStudentScore(session.myId, -40); sl.level++; Sound.chest(); renderQuestion();
+    },
+    buyFever: function () {
+      if ((session.players[session.myId] ? session.players[session.myId].score : 0) < 60) return toast('$60 kerak!', 'warning');
+      addStudentScore(session.myId, -60); session.boostUntil = Date.now() + 15000; Sound.chest(); renderQuestion();
+    },
+
+    /* --- ADMIN PANEL --- */
+    openAdminGate: function () {
+      if (state.adminAuth) return App.nav('admin');
+      openModal(
+        '<div class="glass-strong rounded-3xl p-6 text-center">' +
+          '<div class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center mb-3">' + icon('shield', 'w-6 h-6') + '</div>' +
+          '<h3 class="font-display font-black text-2xl mb-1">Admin Panel</h3>' +
+          '<p class="text-xs text-amber-400 font-bold mb-4">Standart kirish: <b>admin</b> / <b>admin123</b></p>' +
+          '<form onsubmit="App.submitAdminLogin(event)" class="space-y-3">' +
+            '<input id="a-user" required type="text" placeholder="Login" class="w-full px-4 py-3 rounded-xl bg-space-950/80 border border-white/15 text-white text-sm font-bold" />' +
+            '<input id="a-pass" required type="password" placeholder="Parol" class="w-full px-4 py-3 rounded-xl bg-space-950/80 border border-white/15 text-white text-sm font-bold" />' +
+            '<button type="submit" class="btn-3d w-full py-3 rounded-2xl bg-brand-rose text-white font-display font-black border-b-4 border-brand-roseDark">Kirish</button>' +
+          '</form>' +
+        '</div>', 'max-w-sm'
+      );
+    },
+    submitAdminLogin: function (ev) {
+      ev.preventDefault();
+      if (document.getElementById('a-user').value.trim() === 'admin' && document.getElementById('a-pass').value === 'admin123') {
+        state.adminAuth = true; closeModal(); Sound.correct(); App.nav('admin');
+      } else { Sound.wrong(); toast('Login yoki parol noto\'g\'ri!', 'danger'); }
+    },
+    adminLogout: function () { state.adminAuth = false; App.nav('home'); },
+    setAdminTab: function (t) { state.adminTab = t; renderAdmin(document.getElementById('view-root')); },
+    adminTestFB: async function (save) {
+      var raw = document.getElementById('adm-fb-input').value.trim();
+      var m = raw.match(/https:\/\/[a-zA-Z0-9._-]+\.(?:firebaseio\.com|firebasedatabase\.app)/);
+      var url = m ? m[0] : raw;
+      var diag = document.getElementById('adm-fb-diag');
+      diag.textContent = 'Tekshirilmoqda...';
+      var res = await RealSyncEngine.testCloudConnection(url);
+      if (res.ok) {
+        diag.className = 'text-xs font-bold text-emerald-400'; diag.textContent = res.msg;
+        if (save) { RealSyncEngine.setDbUrl(url); Sound.correct(); toast('Firebase ulandi!', 'success'); renderAdmin(document.getElementById('view-root')); }
+      } else { diag.className = 'text-xs font-bold text-rose-400'; diag.textContent = res.msg; Sound.wrong(); }
+    },
+    adminToLocal: function () { RealSyncEngine.clearDbUrl(); toast('Lokal rejimga o\'tildi', 'info'); renderAdmin(document.getElementById('view-root')); },
+    adminDelTeacher: async function (id) { await RealSyncEngine.deleteTeacher(id); renderAdmin(document.getElementById('view-root')); },
+    adminCloseRoom: async function (pin) { await RealSyncEngine.patchRoom(pin, { status: 'finished' }); renderAdmin(document.getElementById('view-root')); },
+    adminClearRooms: async function () { await RealSyncEngine.clearRooms(); toast('Barcha xonalar tozalandi', 'info'); renderAdmin(document.getElementById('view-root')); },
+    exportBackup: function () { downloadFile('blookuz_backup.json', RealSyncEngine.exportBackup(), 'application/json'); toast('Zaxira yuklab olindi!', 'success'); },
+    openBackupImport: function () {
+      openModal(
+        '<div class="glass-strong rounded-3xl p-6">' +
+          '<h3 class="font-display font-black text-xl mb-2">Tizim Zaxirasini Tiklash (JSON)</h3>' +
+          '<textarea id="bak-json" rows="5" class="w-full p-3 rounded-xl bg-space-950 text-cyan-300 font-mono text-xs mb-4"></textarea>' +
+          '<div class="flex justify-end gap-2">' +
+            '<button onclick="App.closeModal()" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold">Bekor</button>' +
+            '<button onclick="App.doBackupImport()" class="btn-3d px-5 py-2 rounded-xl bg-brand-cyan text-space-950 font-display font-black text-xs">Tiklash</button>' +
+          '</div>' +
+        '</div>'
+      );
+    },
+    doBackupImport: function () {
+      try { RealSyncEngine.importBackup(document.getElementById('bak-json').value); closeModal(); toast('Zaxira tiklandi!', 'success'); renderAdmin(document.getElementById('view-root')); }
+      catch (e) { toast('JSON xato!', 'danger'); }
+    },
+    resetLocalDB: function () { RealSyncEngine.resetLocal(); state.teacher = null; toast('Lokal baza tozalandi!', 'info'); renderAdmin(document.getElementById('view-root')); }
+  };
+
+  /* --------------------------------------------------------------------------
+     14. BOOTSTRAP ON DOM READY
+     -------------------------------------------------------------------------- */
+  document.addEventListener('DOMContentLoaded', function () {
+    App.syncMenuLabels();
+    Scene3D.init();
+    RealSyncEngine.updateBadge();
+
+    document.addEventListener('click', function (e) {
+      var m = document.getElementById('header-menu');
+      var b = document.getElementById('btn-menu-toggle');
+      if (m && !m.classList.contains('hidden') && !m.contains(e.target) && b && !b.contains(e.target)) {
+        m.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('modal-root').addEventListener('click', function (e) {
+      if (e.target.id === 'modal-root') closeModal();
+    });
+
+    var params = new URLSearchParams(window.location.search);
+    var urlPin = (params.get('pin') || '').replace(/\D/g, '');
+    if (urlPin.length === 6) state.pendingPin = urlPin;
+
+    App.nav('home');
+    if (urlPin.length === 6) setTimeout(function () { App.joinByPin(urlPin); }, 350);
+  });
+})();
+</script>
+</body>
+</html>
